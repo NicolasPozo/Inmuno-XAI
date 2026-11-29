@@ -1,0 +1,6 @@
+# Paquetes del sitio público. El modelo inmunológico (TabPFN y torch) no se instala
+# aquí: su archivo no está en el repositorio porque guarda datos de pacientes.
+scikit-learn==1.9.0
+pandas==2.3.3
+numpy==2.4.1
+joblib==1.5.3
