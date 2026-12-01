@@ -9,6 +9,10 @@ son pacientes reales**: el proyecto no usa datos sintéticos.
 | GSE40279 (Hannum) | 656 | 19–101 | 75% train / 25% test |
 | GSE87571 (Johansson) | 729 válidas de 732 | 14–94 | 75% train / 25% test |
 
+**Modelo final: TabPFN v2** con 500 sondas CpG + sexo (MAE test 2,85 años; Hannum 3,62; GSE87571 2,15).
+Reemplazó a ElasticNet (3,13 años) tras el experimento de `experimentos/modelos_pesados/`:
+mejora de 0,29 años, IC 95 % −0,47 a −0,10, en ambas cohortes.
+
 La fusión se decidió con el experimento de `experimentos/fusion_GSE87571/`: mejora a
 todos los modelos y corrige la mala generalización a otro laboratorio del modelo
 entrenado solo con Hannum. Para volver a entrenar solo con Hannum, poner
@@ -29,9 +33,10 @@ Modelo 1/
 │   ├── 02_consolidar_dataset.py  Chunks + Metadata   -> Metilacion_Completo.csv (+ Muestra_10)
 │   ├── 03_analisis_exploratorio.py  EDA de cada dataset + comparación entre ellos
 │   ├── 04_curva_sondas.py        ¿Con cuántas sondas mejora el modelo? (elige k por CV)
-│   ├── 05_entrenamiento.py       5 modelos: ElasticNet, SVR, RF, LightGBM, XGBoost
+│   ├── 05_entrenamiento.py       6 modelos: TabPFN v2 (final), ElasticNet, SVR, RF, LightGBM, XGBoost
 │   ├── 06_curva_aprendizaje.py   ¿Hacen falta más pacientes?
-│   └── 07_guardar_elasticnet.py  Entrena solo ElasticNet (~1 min) y lo guarda en modelos/
+│   ├── 07_guardar_elasticnet.py  Entrena solo ElasticNet (~1 min) y lo guarda en modelos/ (modelo anterior)
+│   └── 08_guardar_tabpfn.py      Entrena TabPFN v2, el modelo final (~30 min), y lo guarda en modelos/
 ├── Datasets/                     Todos los datos (.csv y .soft.gz)
 │   ├── cache_matriz_completa/    Hannum: matriz binaria de las 470.043 sondas CpG (se crea sola, ~1,2 GB)
 │   ├── GSE87571/                 Archivos originales de GEO de GSE87571 (~2,8 GB)
@@ -44,8 +49,10 @@ Modelo 1/
 │   ├── seleccion_sondas/         Figura 13 y curva_sondas.csv
 │   ├── entrenamiento/            Figuras 11, 12 y 17, auditoria_alucinaciones_modelos.csv, auditoria_por_dataset.csv y metricas_matriz_confusion.csv
 │   └── curva_aprendizaje/        Figura 14, curva_aprendizaje.csv y diagnostico_datos.csv
-├── modelos/                      elasticnet_reloj_epigenetico.joblib y particion_pacientes_elasticnet.csv (paso 07)
+├── modelos/                      tabpfn_reloj_epigenetico.joblib (final, paso 08), elasticnet_reloj_epigenetico.joblib (paso 07)
+│                                 y la partición con las predicciones de cada uno
 ├── experimentos/fusion_GSE87571/ Experimento que justificó la fusión y descartó el Mixup (figuras 15 y 16)
+├── experimentos/modelos_pesados/ Experimento que eligió TabPFN v2 frente a ElasticNet, TabM y RealMLP (figura 18)
 └── _respaldo_original/           Copia de los scripts antes de reorganizar
 ```
 
@@ -62,6 +69,7 @@ python src/04_curva_sondas.py
 python src/05_entrenamiento.py
 python src/06_curva_aprendizaje.py
 python src/07_guardar_elasticnet.py
+python src/08_guardar_tabpfn.py
 ```
 
 Si los datasets ya existen, se puede saltar directamente al paso 3, 4, 5 o 6.
@@ -87,7 +95,19 @@ confusión (figura 17). Reporta exactitud, sensibilidad, especificidad, VPP, VPN
 y F1, cada proporción con su IC 95 % de Wilson (guía STARD), para el test
 combinado y el de cada dataset (`metricas_matriz_confusion.csv`).
 
-## Modelo guardado (paso 07)
+## Modelo final guardado (paso 08)
+
+`08_guardar_tabpfn.py` reproduce el TabPFN v2 del paso 05 (valores por defecto, misma
+partición, sondas y semilla; MAE test 2,85) y guarda en `modelos/`
+`tabpfn_reloj_epigenetico.joblib` y `particion_pacientes_tabpfn.csv`, con la misma
+estructura que los archivos de ElasticNet descritos abajo. Diferencias con ElasticNet:
+
+- TabPFN no aprende pesos: guarda los 1.038 pacientes de train y los usa como contexto
+  en cada predicción. El archivo contiene sus valores beta (datos públicos de GEO).
+- Cada predicción tarda segundos por paciente en CPU (el valor queda en `segundos_por_paciente`).
+- No tiene coeficientes: su explicación (SHAP) hay que estimarla, no es exacta.
+
+## Modelo anterior guardado (paso 07)
 
 `07_guardar_elasticnet.py` reproduce el ElasticNet del paso 05 (misma partición,
 sondas, hiperparámetros y semilla; MAE test = 3,13) y guarda en `modelos/`:

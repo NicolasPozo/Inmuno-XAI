@@ -1,0 +1,5 @@
+rho_escenario,rho_entrada_calibrado,rho_logrado_mediana,rho_logrado_p2.5,rho_logrado_p97.5,parejas_por_repeticion,repeticiones
+0.0,-0.21,-0.026,-0.175,0.138,115,200
+0.2,0.09,0.199,0.039,0.34,115,200
+0.4,0.418,0.44,0.301,0.556,115,200
+0.6,0.669,0.589,0.515,0.655,115,200

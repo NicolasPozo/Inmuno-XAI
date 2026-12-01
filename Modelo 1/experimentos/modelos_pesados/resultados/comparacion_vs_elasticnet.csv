@@ -1,0 +1,6 @@
+modelo,dif_MAE_vs_ElasticNet,IC95_bajo,IC95_alto,prob_mejor_que_ElasticNet_%,significativo
+TabPFN v2,-0.287,-0.473,-0.098,99.85,True
+TabM,-0.292,-0.476,-0.101,99.88,True
+RealMLP,-0.138,-0.36,0.086,88.41,False
+ElasticNet + TabPFN (50/50),-0.212,-0.307,-0.114,100.0,True
+ElasticNet + TabPFN (peso CV),-0.272,-0.414,-0.127,99.97,True

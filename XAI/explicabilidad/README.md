@@ -1,12 +1,15 @@
-# Explicabilidad con SHAP y LIME (v3.1)
+# Explicabilidad con SHAP y LIME (v3.1; reloj epigenético con TabPFN desde la v3.7)
 
-Tres scripts que usan las librerías `shap` y `lime` sobre los dos modelos. No entrenan nada: leen los modelos guardados en `modelos/`.
+Scripts que explican los dos modelos. No entrenan nada: leen los modelos guardados.
 
 | Script | Qué hace | Tiempo en CPU |
 |---|---|---|
 | `shap_inmunologico.py` | Valores SHAP del modelo inmunológico (TabPFN) para los 119 pacientes de test. Genera los datos que muestra la página. | 1 hora y 5 minutos |
 | `lime_inmunologico.py` | LIME para los mismos pacientes y comparación entre SHAP, LIME, oclusión y permutación. Es para la tesis; la página no lo usa. | 1 hora y cuarto |
-| `shap_epigenetico_validacion.py` | Comprueba con `shap` el cálculo propio del modelo epigenético (coeficiente × valor estandarizado). | 2–3 minutos |
+| `shap_epigenetico_validacion.py` | Comprueba con `shap` el cálculo propio del ElasticNet epigenético (coeficiente × valor estandarizado). Es del modelo anterior (hasta la v3.6). | 2–3 minutos |
+| `shap_epigenetico_tabpfn.py` | SHAP del reloj epigenético con TabPFN en una muestra de 29 pacientes de test, más la prueba de estabilidad. Es para la tesis (sección 5.3). | ~2 horas |
+| `analisis_shap_epigenetico_tabpfn.py` | Analiza esa muestra: contraste con el ElasticNet y con KernelSHAP, y las figuras de la tesis. | ~2 minutos |
+| `shap_epigenetico_pagina.py` | **SHAP de TabPFN para la página, de a pocos pacientes** (ver abajo). | ~95 s por paciente en GPU |
 | `comun.py` | Lo que comparten los dos primeros: carga el modelo y los pacientes. | — |
 
 ## Correrlos
@@ -30,6 +33,26 @@ python -X utf8 explicabilidad/shap_epigenetico_validacion.py
 - **Orden:** `lime_inmunologico.py` necesita los resultados de `shap_inmunologico.py`.
 - **Datos:** los dos del modelo inmunológico leen `Modelo 2/Datasets/pareados.csv`; el del epigenético, las cachés de `Modelo 1/Datasets`.
 - **Si se cortan:** los dos largos guardan el avance paciente por paciente (`resultados/explicabilidad/*_avance_*.csv`). Al repetirlos, siguen donde quedaron.
+
+## Cargar más pacientes del reloj epigenético a la página (v3.7)
+
+Explicar a un paciente con TabPFN y 501 variables toma ~95 s en la GPU (GTX 1660) y ~4 minutos en CPU, así que los 347 pacientes de test se van agregando de a poco:
+
+```bash
+python -X utf8 explicabilidad/shap_epigenetico_pagina.py --n 20
+```
+
+- **Cada ejecución** explica a los siguientes `--n` pacientes que faltan, calcula las curvas del simulador «qué pasaría si» de los que no las tienen y regenera los datos de la página (`dashboard/exportar_epigenetico_tabpfn.py`). Basta con recargar la página.
+- **Orden:** por turnos de cohorte y grupo de edad, para que la muestra siga equilibrada mientras crece. Los 29 pacientes de la tesis se copian sin recalcularlos.
+- **Si se corta:** al repetirla sigue donde quedó (`resultados/explicabilidad/shap_epigenetico_pagina.csv`).
+- **GPU:** necesita PyTorch con CUDA (`torch==2.14.1+cu126`). En GPU las predicciones difieren de las guardadas en ~0,02 años de media (menos de 0,1); la cascada suma la edad que predijo el modelo al explicarla. Con `--dispositivo cpu` corre en el procesador.
+- **Solo curvas y exportación:** `--n 0`.
+
+## Cómo se calcula el SHAP del modelo epigenético (TabPFN, v3.7)
+
+- **Referencia:** un paciente con las 501 variables en la mediana del train (base: 55,6 años).
+- **Permutaciones antitéticas** (como `shap.PermutationExplainer`): en un orden al azar, cada variable pasa del valor de referencia al del paciente (ida) y después de vuelta; su aporte es el promedio de lo que movió la predicción en los dos sentidos. Son ~1.000 predicciones por paciente y la suma reproduce la edad predicha.
+- **Por qué no KernelSHAP:** con 501 variables y 1.024 combinaciones, las combinaciones de una sola variable se comen casi todo el presupuesto y reúnen solo ~15 % del peso de Shapley. Al cambiar la semilla, cada valor cambiaba 0,53 años; con permutaciones, 0,02 (`resultados/explicabilidad/shap_epigenetico_tabpfn_precision*.csv`).
 
 ## Cómo se calcula el SHAP del modelo inmunológico
 

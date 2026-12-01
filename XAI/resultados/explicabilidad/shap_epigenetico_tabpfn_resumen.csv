@@ -1,0 +1,17 @@
+medida,valor
+Pacientes explicados,29.0
+Base (edad predicha del paciente de referencia),55.6202
+Suma: diferencia máxima base + SHAP vs edad predicha (años),0.0008
+Cuota de |SHAP| de las 10 sondas principales de cada paciente (%),23.3951
+Cuota de |SHAP| de las 50 sondas principales de cada paciente (%),55.0271
+Media de |SHAP| del sexo (años),0.1122
+Spearman global TabPFN vs ElasticNet (501 variables),0.4914
+Sondas en común en el top 10 global,5.0
+Sondas en común en el top 20 global,12.0
+Spearman por paciente TabPFN vs ElasticNet (mediana),0.7123
+Mismo signo en las 10 sondas principales de TabPFN (%),100.0
+Spearman global KernelSHAP vs permutaciones (501 variables),0.4474
+Sondas en común en el top 10 global KernelSHAP vs permutaciones,9.0
+Spearman por paciente KernelSHAP vs permutaciones (mediana),0.3783
+MAE TabPFN en la muestra (años),3.5785
+MAE ElasticNet en la muestra (años),3.6221

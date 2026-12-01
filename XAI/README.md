@@ -17,7 +17,8 @@ El dashboard anterior, solo con el modelo inmunológico, fue borrado. El nuevo c
 | `modelos/anterior_dos_ramas/modelo_dos_ramas.joblib` | Modelo anterior (dos ramas + fusión), solo como referencia |
 | `dashboard/index.html` | Copia de la página del dashboard, con los dos modelos (solo funciona dentro del dashboard de Claude) |
 | `dashboard/datos/*.json` | Los archivos de datos que lee el dashboard: 10 del modelo inmunológico, 13 del epigenético (`epi_*.json`) y 5 que solo usa la página web (`simulador_inmune`, `shap_inmune`, `shap_inmune_importancia`, `comparacion_modelos` y `curva_variables`) |
-| `dashboard/exportar_epigenetico.py` | Genera los `epi_*.json` del modelo epigenético |
+| `dashboard/exportar_epigenetico.py` | Genera los `epi_*.json` del ElasticNet epigenético (la página los usó hasta la v3.6) |
+| `dashboard/exportar_epigenetico_tabpfn.py` | **Desde la v3.7:** genera los `epi_tabpfn_*.json` del reloj epigenético con TabPFN y llena `modelos/epigenetico_tabpfn/` para el servidor |
 | `dashboard/mapa_dashboard.json` | Qué fuente del dashboard corresponde a cada archivo y su dirección dentro del artifact |
 | `dashboard/Media/Loading screen.mp4` | Video de la animación de carga (se usan los primeros 9 s) |
 | `web/` | Página web fuera de Claude: servidor Python, cálculo de pacientes nuevos y deploy (ver `web/README.md`) |
@@ -27,7 +28,8 @@ El dashboard anterior, solo con el modelo inmunológico, fue borrado. El nuevo c
 | `resultados/explicabilidad/` | Importancia por permutación, bloques, dependencia parcial, explicación individual, brecha de edad y, desde la v3.1, SHAP, LIME y la comparación entre métodos |
 | `graficos/` | Evolución del error, edad real vs predicha y comparación de los 7 modelos con la misma evaluación y error según el número de variables |
 | `DOCUMENTACION_MODELO_EPIGENETICO.md` | Documentación del **modelo epigenético** (metilación del ADN): datos, selección de sondas, comparación de modelos, métricas, explicabilidad, fusión y limitaciones |
-| `modelos/epigenetico_elasticnet/modelo_elasticnet.joblib` | **Modelo epigenético final.** ElasticNet con 500 sondas CpG + sexo, entrenado con 1.038 pacientes (Hannum + GSE87571) |
+| `modelos/epigenetico_tabpfn/` | **Modelo epigenético final (desde la v3.7).** TabPFN v2 con 500 sondas CpG + sexo; contexto de 1.038 pacientes de train y referencia SHAP (mediana del train). El `.joblib` y el `.npz` no se suben al repositorio: los crea `dashboard/exportar_epigenetico_tabpfn.py` |
+| `modelos/epigenetico_elasticnet/modelo_elasticnet.joblib` | ElasticNet con 500 sondas CpG + sexo, entrenado con 1.038 pacientes (Hannum + GSE87571). Fue el modelo epigenético hasta la v3.6; queda como referencia |
 | `modelos/epigenetico_elasticnet/variables_modelo.csv` | Las 501 variables en orden, con su mediana de imputación y su coeficiente |
 | `modelos/predecir_epigenetico.py` | Script para predecir la edad epigenética de pacientes nuevos desde un CSV |
 | `resultados/modelo_epigenetico/` | Métricas, predicciones del test y de la CV, comparación de 5 modelos y curvas |
@@ -35,7 +37,9 @@ El dashboard anterior, solo con el modelo inmunológico, fue borrado. El nuevo c
 
 ## Modelo epigenético en una línea
 
-ElasticNet con 500 sondas CpG. Test de 347 pacientes: MAE 3,13 años y R² 0,953 (Hannum: MAE 3,91, R² 0,882; GSE87571: MAE 2,44). Es una copia: los originales y los scripts están en `D:\Claude Code\Titulo\Modelo 1`.
+TabPFN v2 con 500 sondas CpG (desde la v3.7). Test de 347 pacientes: MAE 2,85 años y R² 0,961 (Hannum: MAE 3,62, R² 0,902; GSE87571: MAE 2,15). El ElasticNet anterior queda como referencia: MAE 3,13 años y R² 0,953. Los originales y los scripts están en `D:\Claude Code\Titulo\Modelo 1`.
+
+`modelos/predecir_epigenetico.py` sigue usando el ElasticNet:
 
 ```bash
 python -X utf8 modelos/predecir_epigenetico.py pacientes.csv

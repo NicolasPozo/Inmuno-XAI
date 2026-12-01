@@ -43,6 +43,15 @@
     "shap_inmune_importancia": {"archivo": "datos/shap_inmune_importancia.json", "genera": "explicabilidad/shap_inmunologico.py"},
     "comparacion_modelos": {"archivo": "datos/comparacion_modelos.json", "genera": "Modelo 2/src/09_exportar_dashboard.py (desde resultados/comparacion_modelos/resumen_comparacion.csv)"},
     "curva_variables": {"archivo": "datos/curva_variables.json", "genera": "Modelo 2/src/09_exportar_dashboard.py (desde experimentos/07_numero_variables/resultados/curva_numero_variables*.csv)"},
+    "epi_tabpfn_metricas": {"archivo": "datos/epi_tabpfn_metricas.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py (v3.7: reloj epigenético con TabPFN v2)"},
+    "epi_tabpfn_modelos": {"archivo": "datos/epi_tabpfn_modelos.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py (ocho algoritmos)"},
+    "epi_tabpfn_pacientes": {"archivo": "datos/epi_tabpfn_pacientes.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py (solo los pacientes de test ya explicados)"},
+    "epi_tabpfn_aportes": {"archivo": "datos/epi_tabpfn_aportes.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py (cascada SHAP)"},
+    "epi_tabpfn_importancia": {"archivo": "datos/epi_tabpfn_importancia.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py"},
+    "epi_tabpfn_shap": {"archivo": "datos/epi_tabpfn_shap.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py (enjambre y mapa por edad)"},
+    "epi_tabpfn_sondas_edad": {"archivo": "datos/epi_tabpfn_sondas_edad.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py"},
+    "epi_tabpfn_simulador": {"archivo": "datos/epi_tabpfn_simulador.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py (curvas de explicabilidad/shap_epigenetico_pagina.py)"},
+    "epi_tabpfn_estado": {"archivo": "datos/epi_tabpfn_estado.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py (cuántos pacientes hay explicados)"},
     "pacientes_test": {"archivo": "datos/pacientes_test.json", "nota": "la copia local tiene además el campo base (lo agrega explicabilidad/shap_inmunologico.py); la subida a Claude no"}
   },
   "calculos_en_la_pagina": {
@@ -50,9 +59,9 @@
     "brecha_por_estudio": "brecha corregida media y n por estudio (desde brecha)",
     "epi_brecha_resumen": "lo mismo para el modelo epigenético (desde epi_brecha)",
     "epi_brecha_por_cohorte": "brecha corregida media y n por cohorte (desde epi_brecha)",
-    "epi_coef_resumen": "total de variables y cuántas tienen coeficiente distinto de 0 (desde epi_coeficientes)",
+    "epi_coef_resumen": "hasta la v3.6: total de variables y cuántas tienen coeficiente distinto de 0 (desde epi_coeficientes)",
     "epi_sondas_asociadas": "sondas asociadas a la brecha en ambas cohortes (desde epi_brecha_sondas)",
-    "epi_shap_resumen": "parte del aporte total de las 20 primeras variables y cuántas hacen falta para el 50 % y el 80 % (desde epi_importancia)",
-    "epi_por_edad": "aporte medio de cada sonda principal por grupo de edad real (desde epi_shap y epi_pacientes_test)"
+    "epi_shap_resumen": "parte del aporte total de las 20 primeras variables y cuántas hacen falta para el 50 % y el 80 % (desde epi_importancia; desde la v3.7, epi_tabpfn_importancia)",
+    "epi_por_edad": "aporte medio de cada sonda principal por grupo de edad real (desde epi_shap y epi_pacientes_test; desde la v3.7, epi_tabpfn_shap y epi_tabpfn_pacientes)"
   }
 }

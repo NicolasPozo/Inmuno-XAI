@@ -6,7 +6,7 @@
 # archivos del dashboard, así la página dibuja al paciente nuevo con los
 # mismos gráficos que a los pacientes de test:
 #
-#   Epigenético (ElasticNet)  -> epi_pacientes_test + epi_aportes
+#   Epigenético (TabPFN v2)   -> epi_tabpfn_pacientes + epi_tabpfn_aportes + epi_tabpfn_simulador
 #
 #   Inmunológico (TabPFN v2)  -> pacientes_test + shap_inmune + simulador_inmune
 #
@@ -14,8 +14,8 @@
 # base + suma de aportes = edad predicha:
 #   - Inmunológico: valores SHAP estimados con la librería shap (KernelExplainer),
 #     con la mediana del train como referencia. Ver shap_kernel().
-#   - Epigenético: aporte exacto = coeficiente x valor estandarizado (es el
-#     valor SHAP del modelo lineal).
+#   - Epigenético: valores SHAP estimados con permutaciones antitéticas (501 variables),
+#     con la mediana del train como referencia. Ver shap_permutacion().
 # ==============================================================================
 
 import io
@@ -52,7 +52,7 @@ HOMBRE = {"male", "m", "hombre", "h", "masculino"}
 MUJER = {"female", "f", "mujer", "femenino"}
 
 
-def leer_csv(texto: str) -> pd.DataFrame:
+def leer_csv(texto: str, maximo=MAX_PACIENTES) -> pd.DataFrame:
     """Lee el CSV (separado por coma o por punto y coma) y normaliza id, edad y sexo."""
     texto = texto.lstrip("﻿")
     if not texto.strip():
@@ -68,8 +68,8 @@ def leer_csv(texto: str) -> pd.DataFrame:
     df = df.dropna(how="all")
     if len(df) == 0:
         raise ErrorEntrada("El archivo no tiene filas con datos.")
-    if len(df) > MAX_PACIENTES:
-        raise ErrorEntrada(f"El archivo tiene {len(df)} filas; el máximo es {MAX_PACIENTES} pacientes por archivo.")
+    if len(df) > maximo:
+        raise ErrorEntrada(f"El archivo tiene {len(df)} filas; el máximo es {maximo} pacientes por archivo.")
 
     minus = {c.lower(): c for c in df.columns}
     renombrar = {}
@@ -116,23 +116,109 @@ def _fila_paciente(df, i, pred, extra):
 
 
 # ------------------------------------------------------------------------------
-# Modelo epigenético (ElasticNet)
+# Modelo epigenético (TabPFN v2, desde la v3.7): se carga en segundo plano porque tarda
 # ------------------------------------------------------------------------------
-class Epigenetico:
-    def __init__(self):
-        p = joblib.load(os.path.join(MODELOS, "epigenetico_elasticnet", "modelo_elasticnet.joblib"))
-        self.pipe, self.columnas = p["modelo"], list(p["columnas"])
-        self.sondas = self.columnas[:-1]
-        self.medianas = p["medianas_imputacion"]
-        self.escalador = self.pipe.named_steps["scaler"]
-        self.coef = self.pipe.named_steps["model"].coef_
-        self.base = float(self.pipe.named_steps["model"].intercept_)
-        self.nombres = [c if c != "Sexo_M" else "Sexo (hombre)" for c in self.columnas]
+CARPETA_EPI = os.path.join(MODELOS, "epigenetico_tabpfn")  # la llena dashboard/exportar_epigenetico_tabpfn.py
+MAX_PACIENTES_EPI = 3       # cada paciente toma ~1,5 min en GPU (~3,5 en CPU): SHAP pide unas 1.000 predicciones
+PERCENTILES_SIM_EPI = [1, 5, 10, 25, 50, 75, 90, 95, 99]
+N_SIM_EPI = 6               # sondas que se pueden mover por paciente (igual que en shap_epigenetico_pagina.py)
 
-    def predecir(self, texto: str, etapa=lambda nombre, **datos: None) -> dict:
+
+def shap_permutacion(predecir, x, referencia, semilla=0):
+    """Valores de Shapley de una fila por una permutación antitética (la misma de
+    explicabilidad/shap_epigenetico_pagina.py): en un orden al azar, cada variable pasa del valor de
+    referencia al del paciente (ida) y después de vuelta, y su aporte es el promedio de lo que movió
+    la predicción en los dos sentidos. Devuelve (base, aportes, predicción); base + aportes = predicción."""
+    m = len(x)
+    orden = np.random.default_rng(semilla).permutation(m)
+    ida = np.repeat(referencia[None, :], m + 1, axis=0)
+    vuelta = np.repeat(x[None, :], m + 1, axis=0)
+    for k, j in enumerate(orden, start=1):
+        ida[k:, j] = x[j]
+        vuelta[k:, j] = referencia[j]
+    f = predecir(np.vstack([ida, vuelta[1:-1]]))
+    f_ida = f[:m + 1]
+    f_vuelta = np.concatenate([[f_ida[-1]], f[m + 1:], [f_ida[0]]])
+    aportes = np.zeros(m)
+    aportes[orden] = 0.5 * (np.diff(f_ida) + (f_vuelta[:-1] - f_vuelta[1:]))
+    return float(f_ida[0]), aportes, float(f_ida[-1])
+
+
+class Epigenetico:
+    """TabPFN v2 con las 500 sondas + sexo. El modelo se vuelve a ajustar al arrancar (modo
+    fit_with_cache, ~2 minutos en GPU y ~4 en CPU) con los pacientes de train como contexto.
+    Dispositivo: variable de entorno EI_EPI_DISPOSITIVO (cuda o cpu); por defecto, la GPU si hay."""
+
+    def __init__(self):
+        self.listo = threading.Event()
+        self.error = None
+        self._candado = threading.Lock()  # TabPFN: una predicción a la vez
+        threading.Thread(target=self._cargar, daemon=True).start()
+
+    def _cargar(self):
+        try:
+            import torch
+            from sklearn.base import clone
+            p = joblib.load(os.path.join(CARPETA_EPI, "modelo_tabpfn_epigenetico.joblib"))
+            self.columnas = list(p["columnas"])
+            self.sondas = self.columnas[:-1]
+            self.medianas = p["medianas_imputacion"]  # para rellenar las sondas que falten
+            self.nombres = [c if c != "Sexo_M" else "Sexo (hombre)" for c in self.columnas]
+            ref = pd.read_csv(os.path.join(CARPETA_EPI, "referencia_train.csv")).set_index("variable").loc[self.columnas]
+            self.referencia = ref["mediana"].values.astype(np.float32)  # la referencia de SHAP
+            self.percentiles = ref[[f"p{q}" for q in PERCENTILES_SIM_EPI]].values.astype(np.float32)
+            ctx = np.load(os.path.join(CARPETA_EPI, "contexto_train.npz"))
+            self.dispositivo = os.environ.get("EI_EPI_DISPOSITIVO") or ("cuda" if torch.cuda.is_available() else "cpu")
+            self.modelo = clone(p["modelo"]).set_params(device=self.dispositivo, fit_mode="fit_with_cache",
+                                                        memory_saving_mode=False if self.dispositivo == "cuda" else "auto")
+            self.modelo.fit(ctx["X"], ctx["y"])
+        except Exception as e:  # se informa en cada petición
+            self.error = f"No se pudo cargar el modelo epigenético: {e}"
+        finally:
+            self.listo.set()
+
+    def _predecir(self, Z):
+        with self._candado:
+            return np.ravel(self.modelo.predict(np.asarray(Z, dtype=np.float32)))
+
+    def simulacion(self, M, ids, aportes, pred):
+        """Simulador "qué pasaría si": las N_SIM_EPI sondas con más aporte SHAP de cada paciente se mueven
+        una a la vez por los percentiles del train, con el resto fijo. Una fila por punto, con el cambio
+        en años frente a su edad predicha (delta)."""
+        k = len(self.sondas)
+        tareas, bloques = [], []
+        for i in range(len(M)):
+            for r, j in enumerate([j for j in np.argsort(-np.abs(aportes[i])) if j < k][:N_SIM_EPI], start=1):
+                rejilla = self.percentiles[j][np.abs(self.percentiles[j] - M[i, j]) > 1e-6]  # el valor del paciente tiene delta 0
+                Z = np.repeat(M[i:i + 1], len(rejilla), axis=0)
+                Z[:, j] = rejilla
+                bloques.append(Z)
+                tareas.append((i, j, r, rejilla))
+        if not bloques:
+            return []
+        out = self._predecir(np.vstack(bloques))
+        filas, q = [], 0
+        for i, j, r, rejilla in tareas:
+            pr = out[q:q + len(rejilla)]
+            q += len(rejilla)
+            v0 = float(M[i, j])
+            puntos = sorted([(float(g), float(pp - pred[i])) for g, pp in zip(rejilla, pr)] + [(v0, 0.0)])
+            for n, (v, d) in enumerate(puntos):
+                filas.append({"clave": f"{ids[i]}|{self.sondas[j]}|{n}", "id": ids[i], "variable": self.sondas[j], "tipo": "Sonda",
+                              "orden": r, "valor_paciente": round(v0, 4), "valor": round(v, 4), "delta": round(d, 3)})
+        return filas
+
+    def predecir(self, texto: str, espera=600, etapa=lambda nombre, **datos: None) -> dict:
+        """etapa(nombre, filas=..., proximas=...) avisa en qué parte del cálculo va y cuántas filas
+        predice TabPFN en esa etapa y en las siguientes (para la barra de progreso de la página)."""
         etapa("Leyendo el archivo")
-        df = leer_csv(texto)
-        etapa("Calculando la edad")
+        df = leer_csv(texto, maximo=MAX_PACIENTES_EPI)  # los errores del archivo se avisan sin esperar al modelo
+        if not self.listo.is_set():
+            etapa("Esperando a que cargue el modelo")
+        if not self.listo.wait(espera):
+            raise RuntimeError("El modelo epigenético todavía se está cargando. Intenta de nuevo en un momento.")
+        if self.error:
+            raise RuntimeError(self.error)
         presentes = [s for s in self.sondas if s in df.columns]
         if not presentes:
             raise ErrorEntrada("El archivo no tiene ninguna de las 500 sondas CpG del modelo (columnas como cg16867657). "
@@ -142,16 +228,20 @@ class Epigenetico:
         fuera = int(((X < 0) | (X > 1)).sum().sum())
         X = X.fillna(self.medianas)
         X["Sexo_M"] = df["_hombre"].values
-        M = X[self.columnas].values.astype(float)
+        M = X[self.columnas].values.astype(np.float32)
+        n, m = M.shape
 
-        aportes = self.escalador.transform(M) * self.coef
-        pred = self.base + aportes.sum(axis=1)
-        assert np.allclose(pred, self.pipe.predict(M), atol=1e-6)
+        filas_shap = 2 * m  # la ida y la vuelta de la permutación
+        etapa("Calculando la edad y la explicación SHAP", filas=n * filas_shap,
+              proximas={"Calculando el simulador": n * N_SIM_EPI * len(PERCENTILES_SIM_EPI)})
+        base, aportes, pred = 0.0, np.zeros((n, m)), np.zeros(n)
+        for i in range(n):
+            base, aportes[i], pred[i] = shap_permutacion(self._predecir, M[i], self.referencia)
 
         pacientes, filas, avisos = [], [], []
-        for i in range(len(df)):
+        for i in range(n):
             pid = df["_id"].iloc[i]
-            pacientes.append(_fila_paciente(df, i, pred[i], {"cohorte": ORIGEN, "base": round(self.base, 2),
+            pacientes.append(_fila_paciente(df, i, pred[i], {"cohorte": ORIGEN, "base": round(base, 3),
                                                              "sondas_imputadas": int(imputadas[i])}))
             orden = np.argsort(-np.abs(aportes[i]))
             for j in orden[:N_APORTES_EPI]:
@@ -159,9 +249,9 @@ class Epigenetico:
                               "tipo": "Sexo" if self.columnas[j] == "Sexo_M" else "Sonda",
                               "beta": None if self.columnas[j] == "Sexo_M" else round(float(M[i, j]), 4),
                               "aporte_anos": round(float(aportes[i, j]), 4)})
-            filas.append({"clave": f"{pid}|otras", "id": pid, "variable": f"Otras {len(self.columnas) - N_APORTES_EPI} variables",
+            filas.append({"clave": f"{pid}|otras", "id": pid, "variable": f"Otras {m - N_APORTES_EPI} variables",
                           "tipo": "Resto", "beta": None, "aporte_anos": round(float(aportes[i, orden[N_APORTES_EPI:]].sum()), 4)})
-        muchas = [df["_id"].iloc[i].split(" · ", 1)[1] for i in range(len(df)) if imputadas[i] > AVISO_IMPUTADAS_EPI * len(self.sondas)]
+        muchas = [df["_id"].iloc[i].split(" · ", 1)[1] for i in range(n) if imputadas[i] > AVISO_IMPUTADAS_EPI * len(self.sondas)]
         if muchas:
             avisos.append(f"Faltaba más del 10 % de las 500 sondas en {', '.join(muchas[:5])}{' y otros' if len(muchas) > 5 else ''} "
                           f"(hasta {int(imputadas.max())}). Se rellenaron con la mediana del train, así que su edad es menos precisa.")
@@ -169,7 +259,9 @@ class Epigenetico:
             avisos.append(f"Faltaban algunas sondas (hasta {int(imputadas.max())} de 500); se rellenaron con la mediana del train.")
         if fuera:
             avisos.append(f"Hay {fuera} valores fuera del rango 0–1. El modelo espera valores beta de metilación.")
-        return {"modelo": "epigenetico", "pacientes": pacientes, "aportes": filas, "avisos": avisos}
+        etapa("Calculando el simulador")
+        simulacion = self.simulacion(M, list(df["_id"]), aportes, pred)
+        return {"modelo": "epigenetico", "pacientes": pacientes, "aportes": filas, "simulacion": simulacion, "avisos": avisos}
 
 
 # ------------------------------------------------------------------------------
