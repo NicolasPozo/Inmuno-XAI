@@ -42,7 +42,7 @@ Cada carpeta tiene su propio `README.md` con los pasos para ejecutarla. La histo
 
 ## Qué incluye y qué no
 
-**Incluye:** todo el código, la documentación, las métricas agregadas, los gráficos, el ElasticNet epigenético (modelo de referencia) y los datos que la página usa para el reloj epigenético, con los valores SHAP de TabPFN ya calculados para los pacientes de test explicados hasta ahora (se agregan de a poco; ver `XAI/explicabilidad/README.md`).
+**Incluye:** todo el código, la documentación, las métricas agregadas, los gráficos, el ElasticNet epigenético (modelo de referencia) y los datos que la página usa para el reloj epigenético, con los valores SHAP de TabPFN ya calculados para los 347 pacientes de test (ver `XAI/explicabilidad/README.md`).
 
 **No incluye**, a propósito:
 
@@ -64,7 +64,7 @@ pip install -r XAI/web/requirements.txt
 python -X utf8 XAI/web/servidor.py
 ```
 
-Abre `http://localhost:8000`. En el reloj epigenético se ven las métricas, las explicaciones globales y los pacientes de test ya explicados, con su cascada SHAP y el simulador. Para agregar pacientes nuevos hace falta el modelo TabPFN: ver el punto 2. En el reloj inmunológico se ven las métricas y las explicaciones globales. Las tarjetas por paciente y la carga de pacientes nuevos necesitan los datos del 10K y el modelo entrenado: ver el punto 3.
+Abre `http://localhost:8000`. En el reloj epigenético se ven las métricas, las explicaciones globales y los 347 pacientes de test, con su cascada SHAP y el simulador. Para agregar pacientes nuevos hace falta el modelo TabPFN: ver el punto 2. En el reloj inmunológico se ven las métricas y las explicaciones globales. Las tarjetas por paciente y la carga de pacientes nuevos necesitan los datos del 10K y el modelo entrenado: ver el punto 3.
 
 **2. Reentrenar el reloj epigenético**
 

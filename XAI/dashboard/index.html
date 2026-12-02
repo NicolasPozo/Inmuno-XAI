@@ -653,7 +653,7 @@
 
     <!-- ------------------------- QUÉ MIRA EL MODELO ------------------------- -->
     <section class="ei-page" id="epi-explicabilidad" data-page="epi-explicabilidad" hidden>
-      <p class="ei-lead">TabPFN v2 no es lineal ni tiene coeficientes, así que su explicación se estima con SHAP. Se parte de un paciente de referencia, con las 501 variables en la mediana del train (edad predicha: <b data-draw="num" data-source="epi_tabpfn_pacientes" data-field="base" data-fmt="f1">—</b> años), y la diferencia con la edad predicha de cada paciente se reparte entre sus variables. Con 501 variables, los valores se estiman con permutaciones: en un orden al azar, cada variable pasa del valor de referencia al del paciente, y después de vuelta; su aporte es el promedio de cuánto movió la edad predicha en los dos sentidos. Cada valor tiene un error cercano a 0,02 años y la suma reproduce la edad predicha. Explicar a un paciente toma unos 2 minutos en la GPU, así que se van agregando de a poco: por ahora hay <b data-draw="conteo" data-source="epi_tabpfn_pacientes">—</b> de los <b data-draw="num" data-source="epi_tabpfn_estado" data-field="test" data-fmt="d">—</b> pacientes de test explicados.</p>
+      <p class="ei-lead">TabPFN v2 no es lineal ni tiene coeficientes, así que su explicación se estima con SHAP. Se parte de un paciente de referencia, con las 501 variables en la mediana del train (edad predicha: <b data-draw="num" data-source="epi_tabpfn_pacientes" data-field="base" data-fmt="f1">—</b> años), y la diferencia con la edad predicha de cada paciente se reparte entre sus variables. Con 501 variables, los valores se estiman con permutaciones: en un orden al azar, cada variable pasa del valor de referencia al del paciente, y después de vuelta; su aporte es el promedio de cuánto movió la edad predicha en los dos sentidos. Cada valor tiene un error cercano a 0,02 años y la suma reproduce la edad predicha. Explicar a un paciente toma unos 2 minutos en la GPU, así que los <b data-draw="num" data-source="epi_tabpfn_estado" data-field="explicados" data-fmt="d">—</b> pacientes de test se calcularon de antemano.</p>
       <div class="ei-card" id="card-epi-imp">
         <h2>Sondas con más aporte en el modelo</h2>
         <p class="ei-note">Aporte medio en valor absoluto (años) de las <span data-draw="constante" data-nombre="TOP_IMP_EPI">—</span> variables principales en los pacientes explicados: cuánto mueve cada una la edad predicha de un paciente típico. El color dice si más metilación suma o resta años. Cada anillo es el aporte de esa sonda en el ElasticNet, el modelo anterior, explicado de forma exacta con la misma referencia y los mismos pacientes. cg16867657 está en el gen ELOVL2, el marcador de edad más replicado en la literatura.</p>
@@ -662,7 +662,7 @@
       </div>
 
       <h2 id="epi-shap">Aporte de cada sonda en cada paciente (SHAP)</h2>
-      <p class="ei-lead">El aporte medio resume; aquí se ve cada paciente. Todo se calcula con los <b data-draw="conteo" data-source="epi_tabpfn_pacientes">—</b> pacientes de test explicados hasta ahora, elegidos por turnos de cohorte y grupo de edad, así que los gráficos cambian un poco a medida que se agregan más.</p>
+      <p class="ei-lead">El aporte medio resume; aquí se ve cada paciente. Todo se calcula con los <b data-draw="conteo" data-source="epi_tabpfn_pacientes">—</b> pacientes de test, que el modelo no vio al entrenarse.</p>
       <div class="ei-grid">
         <div class="ei-card" id="card-epi-acumulado">
           <h2>¿Cuántas sondas hacen el trabajo?</h2>
@@ -702,7 +702,7 @@
 
     <!-- --------------------------- PACIENTE --------------------------- -->
     <section class="ei-page" id="epi-paciente" data-page="epi-paciente" hidden>
-      <p class="ei-lead">Elige uno de los <b data-draw="conteo" data-source="epi_tabpfn_pacientes">—</b> pacientes de test ya explicados; se agregan más de a poco. Su edad predicha es la base (<b data-draw="pac-num" data-source="epi_tabpfn_pacientes" data-field="base" data-fmt="f2">—</b> años, la edad predicha del paciente de referencia, con todas las variables en la mediana del train) más la suma de los valores SHAP de sus 501 variables.</p>
+      <p class="ei-lead">Elige uno de los <b data-draw="conteo" data-source="epi_tabpfn_pacientes">—</b> pacientes de test. Su edad predicha es la base (<b data-draw="pac-num" data-source="epi_tabpfn_pacientes" data-field="base" data-fmt="f2">—</b> años, la edad predicha del paciente de referencia, con todas las variables en la mediana del train) más la suma de los valores SHAP de sus 501 variables.</p>
       <div class="ei-controls">
         <label for="sel-epi-paciente" class="ei-note">Paciente de test</label>
         <select id="sel-epi-paciente" data-draw="sel-paciente" data-source="epi_tabpfn_pacientes"></select>

@@ -9,7 +9,7 @@ Scripts que explican los dos modelos. No entrenan nada: leen los modelos guardad
 | `shap_epigenetico_validacion.py` | Comprueba con `shap` el cálculo propio del ElasticNet epigenético (coeficiente × valor estandarizado). Es del modelo anterior (hasta la v3.6). | 2–3 minutos |
 | `shap_epigenetico_tabpfn.py` | SHAP del reloj epigenético con TabPFN en una muestra de 29 pacientes de test, más la prueba de estabilidad. Es para la tesis (sección 5.3). | ~2 horas |
 | `analisis_shap_epigenetico_tabpfn.py` | Analiza esa muestra: contraste con el ElasticNet y con KernelSHAP, y las figuras de la tesis. | ~2 minutos |
-| `shap_epigenetico_pagina.py` | **SHAP de TabPFN para la página, de a pocos pacientes** (ver abajo). | ~95 s por paciente en GPU |
+| `shap_epigenetico_pagina.py` | **SHAP de TabPFN para la página, por tandas de pacientes** (ver abajo). | ~95 s por paciente en GPU |
 | `comun.py` | Lo que comparten los dos primeros: carga el modelo y los pacientes. | — |
 
 ## Correrlos
@@ -34,16 +34,16 @@ python -X utf8 explicabilidad/shap_epigenetico_validacion.py
 - **Datos:** los dos del modelo inmunológico leen `Modelo 2/Datasets/pareados.csv`; el del epigenético, las cachés de `Modelo 1/Datasets`.
 - **Si se cortan:** los dos largos guardan el avance paciente por paciente (`resultados/explicabilidad/*_avance_*.csv`). Al repetirlos, siguen donde quedaron.
 
-## Cargar más pacientes del reloj epigenético a la página (v3.7)
+## Explicar a los pacientes del reloj epigenético para la página (v3.7 y v3.8)
 
-Explicar a un paciente con TabPFN y 501 variables toma ~95 s en la GPU (GTX 1660) y ~4 minutos en CPU, así que los 347 pacientes de test se van agregando de a poco:
+Explicar a un paciente con TabPFN y 501 variables toma ~95 s en la GPU (GTX 1660) y ~4 minutos en CPU, así que los 347 pacientes de test se explicaron por tandas. Desde el 2026-12-02 están todos. Cada tanda se calculó con:
 
 ```bash
 python -X utf8 explicabilidad/shap_epigenetico_pagina.py --n 20
 ```
 
 - **Cada ejecución** explica a los siguientes `--n` pacientes que faltan, calcula las curvas del simulador «qué pasaría si» de los que no las tienen y regenera los datos de la página (`dashboard/exportar_epigenetico_tabpfn.py`). Basta con recargar la página.
-- **Orden:** por turnos de cohorte y grupo de edad, para que la muestra siga equilibrada mientras crece. Los 29 pacientes de la tesis se copian sin recalcularlos.
+- **Orden:** por turnos de cohorte y grupo de edad, para que la muestra quede equilibrada aunque falten pacientes. Los 29 pacientes de la tesis se copian sin recalcularlos.
 - **Si se corta:** al repetirla sigue donde quedó (`resultados/explicabilidad/shap_epigenetico_pagina.csv`).
 - **GPU:** necesita PyTorch con CUDA (`torch==2.14.1+cu126`). En GPU las predicciones difieren de las guardadas en ~0,02 años de media (menos de 0,1); la cascada suma la edad que predijo el modelo al explicarla. Con `--dispositivo cpu` corre en el procesador.
 - **Solo curvas y exportación:** `--n 0`.
