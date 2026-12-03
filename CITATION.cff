@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Si usas este trabajo, cítalo con estos datos."
-title: "Immuno-XAI: Sistema de Inteligencia Artificial Explicable para la Caracterización Computacional de Patrones de Inmunosenescencia en Dataset Públicos"
+title: "Inmuno-XAI: Sistema de Inteligencia Artificial Explicable para la Caracterización Computacional de Patrones de Inmunosenescencia en Dataset Públicos"
 type: software
 authors:
   - given-names: Constanza

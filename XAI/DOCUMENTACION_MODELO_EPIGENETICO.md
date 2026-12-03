@@ -1,4 +1,4 @@
-# Documentación del modelo de edad epigenética – Immuno-XAI (Modelo 1)
+# Documentación del modelo de edad epigenética – Inmuno-XAI (Modelo 1)
 
 Este documento explica qué modelo quedó como definitivo para estimar la edad a partir de la **metilación del ADN**, cómo se entrenó, qué se probó antes y qué resultados llevaron a cada decisión. Cada cifra sale de un archivo de `resultados/modelo_epigenetico/`; los originales y los scripts que los generan están en `D:\Claude Code\Titulo\Modelo 1`.
 

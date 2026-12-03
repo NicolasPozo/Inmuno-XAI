@@ -1,6 +1,6 @@
 # ==============================================================================
 # BANCO DE PRUEBAS: IDEAS PARA BAJAR EL ERROR
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Regla de oro: las ideas se ELIGEN por validación cruzada (CV) agrupada por
 # paciente, repetida 3 veces con las mismas particiones para todas. El test

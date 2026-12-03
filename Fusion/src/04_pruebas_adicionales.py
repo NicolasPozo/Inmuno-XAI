@@ -1,6 +1,6 @@
 # ==============================================================================
 # FUSIÓN EXPLORATORIA · PASO 4: pruebas adicionales (¿influye el tamaño de muestra?)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Con 115 parejas la mejora de la fusión (0.10 años con rho = 0) no fue
 # significativa. Estas pruebas separan dos preguntas: si la mejora es pequeña

@@ -1,6 +1,6 @@
 # ==============================================================================
 # FUSIÓN EXPLORATORIA · PASO 2: dataset sintético de parejas (solo test)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # No existe un dataset público con metilación y perfil inmunológico de las mismas
 # personas (Kalyakulina et al., 2025). Para probar la fusión se forman "personas

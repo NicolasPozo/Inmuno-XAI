@@ -1,6 +1,6 @@
 # ==============================================================================
 # TabPFN v2 COMO UN SOLO MODELO (células + citoquinas juntas, como al inicio)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # A) Igual que al inicio: train = df_train_aumentado_k45.csv (con ruido y mixup),
 #    test = df_test_puro_k45.csv. 45 biomarcadores + sexo.

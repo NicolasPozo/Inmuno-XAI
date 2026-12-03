@@ -1,6 +1,6 @@
 # ==============================================================================
 # PASO 10: FIGURAS Y CIFRAS DEL INFORME (EXPERIMENTO A)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Genera las figuras del Experimento A que usa el informe de título
 # (Modelo 1/Informe) y las cifras que se citan en el texto:

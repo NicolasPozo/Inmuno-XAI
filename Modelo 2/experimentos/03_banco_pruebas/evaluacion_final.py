@@ -1,6 +1,6 @@
 # ==============================================================================
 # EVALUACIÓN FINAL RIGUROSA DE LAS MEJORES IDEAS DEL BANCO DE PRUEBAS
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Problema: el banco de pruebas eligió ideas con la misma validación cruzada
 # que usó para medirlas (optimista), y el test de 119 pacientes es muy ruidoso

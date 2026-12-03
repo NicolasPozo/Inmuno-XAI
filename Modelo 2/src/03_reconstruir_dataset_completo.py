@@ -1,6 +1,6 @@
 # ==============================================================================
 # RECONSTRUCCIÓN DEL DATASET CON TODAS LAS VARIABLES DEL 10K
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Para los MISMOS pacientes y visitas de df_train_reales_k45.csv y
 # df_test_puro_k45.csv, recupera todas las variables disponibles en el 10K:

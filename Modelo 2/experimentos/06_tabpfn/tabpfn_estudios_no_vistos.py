@@ -1,6 +1,6 @@
 # ==============================================================================
 # TabPFN EN ESTUDIOS NO VISTOS (se deja un estudio completo fuera)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Misma evaluación que modelo_final_dos_ramas.py (sección 3), con 5 estudios:
 # SDY420, SDY515, SDY519, SDY113, SDY311. Se entrena con todos los pareados de

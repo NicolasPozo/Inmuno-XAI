@@ -1,6 +1,6 @@
 # ==============================================================================
 # FUSIÓN EXPLORATORIA · PASO 3: evaluar la fusión en las parejas sintéticas
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Fusión tardía: la edad fusionada combina las dos predicciones ya calculadas.
 #   - Ponderada : pesos inversos a la varianza del error de cada reloj, estimada

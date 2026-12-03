@@ -44,7 +44,7 @@
     "comparacion_modelos": {"archivo": "datos/comparacion_modelos.json", "genera": "Modelo 2/src/09_exportar_dashboard.py (desde resultados/comparacion_modelos/resumen_comparacion.csv)"},
     "curva_variables": {"archivo": "datos/curva_variables.json", "genera": "Modelo 2/src/09_exportar_dashboard.py (desde experimentos/07_numero_variables/resultados/curva_numero_variables*.csv)"},
     "epi_tabpfn_metricas": {"archivo": "datos/epi_tabpfn_metricas.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py (v3.7: reloj epigenético con TabPFN v2)"},
-    "epi_tabpfn_modelos": {"archivo": "datos/epi_tabpfn_modelos.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py (ocho algoritmos)"},
+    "epi_tabpfn_modelos": {"archivo": "datos/epi_tabpfn_modelos.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py (siete algoritmos)"},
     "epi_tabpfn_pacientes": {"archivo": "datos/epi_tabpfn_pacientes.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py (solo los pacientes de test ya explicados)"},
     "epi_tabpfn_aportes": {"archivo": "datos/epi_tabpfn_aportes.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py (cascada SHAP)"},
     "epi_tabpfn_importancia": {"archivo": "datos/epi_tabpfn_importancia.json", "genera": "dashboard/exportar_epigenetico_tabpfn.py"},

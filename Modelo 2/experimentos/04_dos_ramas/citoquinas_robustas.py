@@ -1,6 +1,6 @@
 # ==============================================================================
 # RAMA DE CITOQUINAS ROBUSTA AL ESTUDIO DE ORIGEN
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Problema: las citoquinas del 10K permiten adivinar el estudio (97%) y su señal
 # de edad no se transfiere a estudios no vistos.

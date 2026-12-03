@@ -1,6 +1,6 @@
 # ==============================================================================
 # PLAN B: DOS MODELOS SEPARADOS (CÉLULAS / CITOQUINAS) + FUSIÓN
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 #   Rama células     : entrena con TODOS los datos de células disponibles
 #   Rama citoquinas  : entrena con TODOS los datos de citoquinas disponibles

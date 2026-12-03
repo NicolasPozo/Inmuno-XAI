@@ -52,7 +52,7 @@ Modelo 1/
 ├── modelos/                      tabpfn_reloj_epigenetico.joblib (final, paso 08), elasticnet_reloj_epigenetico.joblib (paso 07)
 │                                 y la partición con las predicciones de cada uno
 ├── experimentos/fusion_GSE87571/ Experimento que justificó la fusión y descartó el Mixup (figuras 15 y 16)
-├── experimentos/modelos_pesados/ Experimento que eligió TabPFN v2 frente a ElasticNet, TabM y RealMLP (figura 18)
+├── experimentos/modelos_pesados/ Experimento que eligió TabPFN v2 frente a ElasticNet y RealMLP (figura 18)
 └── _respaldo_original/           Copia de los scripts antes de reorganizar
 ```
 

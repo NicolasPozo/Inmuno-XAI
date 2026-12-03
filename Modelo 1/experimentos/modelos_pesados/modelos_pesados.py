@@ -3,7 +3,6 @@ EXPERIMENTO: ¿mejora el reloj epigenético con modelos de ML más pesados?
 
 Compara el modelo final (ElasticNet) con modelos más flexibles, en las mismas condiciones:
   - TabPFN v2 : transformer pre-entrenado para tablas (el modelo final del reloj inmunológico)
-  - TabM      : ensamble eficiente de redes neuronales para tablas (pytabkit)
   - RealMLP   : red neuronal con preprocesamiento y valores por defecto afinados (pytabkit)
   - ElasticNet + TabPFN : promedio 50/50 y promedio con el peso elegido en la validación cruzada
 
@@ -80,17 +79,12 @@ def tabpfn():
     return modelo
 
 
-def tabm():
-    from pytabkit import TabM_D_Regressor
-    return TabM_D_Regressor(device="cpu", random_state=0, verbosity=0)
-
-
 def realmlp():
     from pytabkit import RealMLP_TD_Regressor
     return RealMLP_TD_Regressor(device="cpu", random_state=0, verbosity=0)
 
 
-MODELOS = {"ElasticNet": elasticnet, "TabPFN v2": tabpfn, "TabM": tabm, "RealMLP": realmlp}
+MODELOS = {"ElasticNet": elasticnet, "TabPFN v2": tabpfn, "RealMLP": realmlp}
 ENSAMBLES = ["ElasticNet + TabPFN (50/50)", "ElasticNet + TabPFN (peso CV)"]
 
 # ==============================================================================

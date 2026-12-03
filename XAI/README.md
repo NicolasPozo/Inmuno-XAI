@@ -1,6 +1,6 @@
 # XAI – Edad inmunológica (modelo final + dashboard)
 
-Esta carpeta reúne el modelo ya entrenado, los resultados y el dashboard interactivo del proyecto Immuno-XAI. Es una **copia**: los originales y los scripts que los generan siguen en `D:\Claude Code\Titulo\Modelo 2`.
+Esta carpeta reúne el modelo ya entrenado, los resultados y el dashboard interactivo del proyecto Inmuno-XAI. Es una **copia**: los originales y los scripts que los generan siguen en `D:\Claude Code\Titulo\Modelo 2`.
 
 **Dashboard publicado (ambos modelos):** https://claude.ai/artifact/794jg3fRxv7WYTd2cLtEKS
 

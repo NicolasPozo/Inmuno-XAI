@@ -1,6 +1,6 @@
 # ==============================================================================
 # DIAGNÓSTICO: ¿EL MODELO RECONOCE EL ESTUDIO DE ORIGEN?
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Si las variables permiten adivinar de qué estudio viene cada paciente, y los
 # estudios tienen edades distintas, el modelo puede usar la "firma" del estudio

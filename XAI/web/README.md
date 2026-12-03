@@ -1,4 +1,4 @@
-# Página web Immuno-XAI (fuera de Claude)
+# Página web Inmuno-XAI (fuera de Claude)
 
 Es el mismo dashboard que está en Claude, pero corre en un servidor propio y está dividido en tres páginas:
 

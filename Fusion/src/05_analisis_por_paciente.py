@@ -1,6 +1,6 @@
 # ==============================================================================
 # FUSIÓN EXPLORATORIA · PASO 5: análisis por paciente
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 #   1. Cada reloj en TODOS sus pacientes de test, por grupo de edad, sexo y
 #      (epigenético) dataset: error medio absoluto, sesgo y acierto a ±5 años.

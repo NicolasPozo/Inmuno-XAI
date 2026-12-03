@@ -9,7 +9,7 @@
 # Lee:
 #   resultados/explicabilidad/shap_epigenetico_pagina.csv       (SHAP por permutaciones)
 #   resultados/explicabilidad/simulador_epigenetico_pagina.csv  (curvas «qué pasaría si»)
-#   Modelo 1/experimentos/modelos_pesados/resultados/            (métricas de TabPFN, TabM y RealMLP)
+#   Modelo 1/experimentos/modelos_pesados/resultados/            (métricas de TabPFN y RealMLP)
 #   resultados/modelo_epigenetico/comparacion_5_modelos*.csv     (los cinco algoritmos clásicos)
 #   Modelo 1/modelos/elasticnet_reloj_epigenetico.joblib          (el modelo anterior, como referencia)
 #
@@ -41,7 +41,7 @@ from datos import N_SONDAS_TOP, matriz_reales, preparar_particion, rankear_sonda
 N_APORTES = 15      # sondas con más efecto por paciente en la cascada (el resto va sumado)
 N_SHAP = 20         # variables del enjambre y del mapa por edad
 N_SONDAS_EDAD = 15  # sondas del gráfico de metilación según la edad
-RECIENTES = ["TabPFN v2", "TabM", "RealMLP"]
+RECIENTES = ["TabPFN v2", "RealMLP"]
 
 
 def guardar(nombre, df):
