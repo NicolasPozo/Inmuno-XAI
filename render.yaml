@@ -1,7 +1,7 @@
 # Servicio web en Render. Conectar el repo y Render lo construye y publica con HTTPS.
 services:
   - type: web
-    name: immuno-xai
+    name: inmuno-xai
     runtime: python
     plan: free
     region: oregon
