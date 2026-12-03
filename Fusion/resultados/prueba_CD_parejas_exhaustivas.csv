@@ -1,0 +1,4 @@
+conjunto,parejas,pacientes_inmunes,perfiles_epigeneticos,corr_errores_brutos,MAE_inmunologico,MAE_epigenetico,MAE_fusion,mejora_MAE,mejora_IC95_bajo,mejora_IC95_alto,prob_mejora_%
+Todas,777,118,280,0.177,6.659,2.964,2.898,0.066,-0.115,0.239,77.2
+Hannum (GSE40279),399,96,141,0.221,7.302,3.725,3.627,0.099,-0.218,0.365,76.1
+GSE87571,378,108,139,0.09,5.98,2.16,2.129,0.031,-0.163,0.236,61.85

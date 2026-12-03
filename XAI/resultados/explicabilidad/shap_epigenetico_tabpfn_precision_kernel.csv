@@ -1,0 +1,5 @@
+id,comparacion,error_medio_por_variable,error_maximo,error_medio_top10,spearman,top10_en_comun
+GSM2334057,1024 vs 4096 combinaciones,0.5346,3.1674,0.6111,0.275,3
+GSM2334057,1024: semilla distinta,0.6668,2.9961,1.2479,0.1311,3
+GSM2333988,1024 vs 4096 combinaciones,0.2765,1.5494,0.4754,0.2915,4
+GSM2333988,1024: semilla distinta,0.3855,1.6078,0.5705,0.1893,3

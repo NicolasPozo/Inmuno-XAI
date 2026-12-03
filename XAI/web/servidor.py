@@ -5,14 +5,15 @@
 #
 # Entrega las páginas (/ portada, /inmunologico y /epigenetico), sus datos y el
 # video, y calcula la edad de los pacientes que se suben:
-#   POST /api/inmunologico   cuerpo: el CSV   -> pacientes + aportes (TabPFN)
-#   POST /api/epigenetico    cuerpo: el CSV   -> pacientes + aportes (ElasticNet)
+#   POST /api/inmunologico   cuerpo: el CSV   -> pacientes + aportes SHAP + simulador (TabPFN)
+#   POST /api/epigenetico    cuerpo: el CSV   -> pacientes + aportes SHAP + simulador (TabPFN, desde la v3.7)
 #   (con ?progreso=1 responde línea por línea: el avance del cálculo y al final el resultado)
 #   GET  /api/estado                          -> si los modelos están listos
 #
 # Solo usa la librería estándar de Python (más los paquetes de los modelos).
 # Variables de entorno para el deploy: HOST (por defecto 127.0.0.1; 0.0.0.0 en
-# un servidor) y PORT (por defecto 8000).
+# un servidor) y PORT (por defecto 8000). EI_EPI_DISPOSITIVO (cuda o cpu) elige
+# dónde corre el modelo epigenético; por defecto, la GPU si hay.
 # ==============================================================================
 
 import json
@@ -50,7 +51,7 @@ CARPETAS = {
 mimetypes.add_type("text/csv", ".csv")
 mimetypes.add_type("video/mp4", ".mp4")
 
-print("Cargando el modelo epigenético...", flush=True)
+print("Cargando el modelo epigenético en segundo plano (TabPFN: unos 2 minutos con GPU, 4 sin ella)...", flush=True)
 EPI = api.Epigenetico()
 print("Cargando el modelo inmunológico en segundo plano (tarda unos segundos)...", flush=True)
 INM = api.Inmunologico()
@@ -61,41 +62,44 @@ INM = api.Inmunologico()
 # El cálculo avisa en qué etapa va. TabPFN no informa su avance mientras predice,
 # así que dentro de cada etapa se estima:
 #   - En las etapas de TabPFN, con las filas que predice: un costo fijo por
-#     llamada más un tiempo por fila, que se ajusta con cada cálculo. Así la
-#     estimación sirve igual para 1 paciente que para 20.
+#     llamada más un tiempo por fila, que se ajusta con cada cálculo (cada
+#     reloj tiene el suyo). Así la estimación sirve igual para 1 paciente que para 20.
 #   - En las demás, con lo que tardó esa etapa la vez anterior.
 # La barra nunca llega al 100 % hasta que el cálculo termina.
 # ------------------------------------------------------------------------------
 DURACIONES = {  # segundos esperados por etapa; se actualizan con cada cálculo
     "Leyendo el archivo": 0.2,
-    "Esperando a que cargue el modelo": 15.0,
+    "Esperando a que cargue el modelo": 60.0,
     "Calculando la edad y la explicación SHAP": 30.0,
     "Calculando el simulador": 14.0,
     "Calculando la edad": 0.3,
 }
-TABPFN = {"fijo": 10.0, "por_fila": 0.035}  # segundos por llamada y por fila (por_fila se ajusta)
+# Segundos por llamada y por fila de cada reloj (por_fila se ajusta). El epigenético tiene 501 variables.
+TABPFN = {"/api/inmunologico": {"fijo": 10.0, "por_fila": 0.035}, "/api/epigenetico": {"fijo": 10.0, "por_fila": 0.1}}
 PLANES = {
     "/api/inmunologico": ["Leyendo el archivo", "Calculando la edad y la explicación SHAP", "Calculando el simulador"],
-    "/api/epigenetico": ["Leyendo el archivo", "Calculando la edad"],
+    "/api/epigenetico": ["Leyendo el archivo", "Calculando la edad y la explicación SHAP", "Calculando el simulador"],
 }
 
 
 class Progreso:
-    def __init__(self, plan):
+    def __init__(self, plan, costo):
         self.plan, self.actual, self.inicio = list(plan), plan[0], time.time()
+        self.costo = costo  # {fijo, por_fila} de TabPFN en este reloj
         self.filas = {}  # etapa -> filas que predice TabPFN en ella, cuando se sabe
         self._candado = threading.Lock()
 
     def _esperado(self, etapa):
         if etapa in self.filas:
-            return TABPFN["fijo"] + TABPFN["por_fila"] * self.filas[etapa]
+            return self.costo["fijo"] + self.costo["por_fila"] * self.filas[etapa]
         return max(DURACIONES.get(etapa, 1.0), 0.05)
 
     def _cerrar_etapa(self, ahora):
         real = ahora - self.inicio
         filas = self.filas.get(self.actual, 0)
         if filas >= 200:  # con pocas filas manda el costo fijo y no se aprende nada del tiempo por fila
-            TABPFN["por_fila"] = 0.5 * TABPFN["por_fila"] + 0.5 * max(real - TABPFN["fijo"], 0.3 * real) / filas
+            c = self.costo
+            c["por_fila"] = 0.5 * c["por_fila"] + 0.5 * max(real - c["fijo"], 0.3 * real) / filas
         elif not filas:
             DURACIONES[self.actual] = 0.5 * DURACIONES.get(self.actual, real) + 0.5 * real
 
@@ -155,8 +159,8 @@ class Manejador(BaseHTTPRequestHandler):
     def do_GET(self):
         ruta = urlparse(self.path).path
         if ruta == "/api/estado":
-            return self._json(200, {"epigenetico": "listo",
-                                    "inmunologico": "error" if INM.error else ("listo" if INM.listo.is_set() else "cargando")})
+            estado = lambda m: "error" if m.error else ("listo" if m.listo.is_set() else "cargando")
+            return self._json(200, {"epigenetico": estado(EPI), "inmunologico": estado(INM)})
         sin_barra = ruta.rstrip("/")
         if ruta != "/" and sin_barra in RUTAS and sin_barra != ruta:
             # /inmunologico/ -> /inmunologico (con la barra, las rutas relativas de la página fallarían)
@@ -215,9 +219,9 @@ class Manejador(BaseHTTPRequestHandler):
     def _calcular_con_progreso(self, ruta, modelo, texto):
         """Responde una línea JSON por evento: {"progreso", "etapa"} cada 0,3 s y al final {"resultado"} o {"error"}."""
         plan = list(PLANES[ruta])
-        if modelo is INM and not INM.listo.is_set():
+        if not modelo.listo.is_set():
             plan.insert(1, "Esperando a que cargue el modelo")
-        prog, salida, t0 = Progreso(plan), {}, time.time()
+        prog, salida, t0 = Progreso(plan, TABPFN[ruta]), {}, time.time()
 
         def trabajar():
             try:

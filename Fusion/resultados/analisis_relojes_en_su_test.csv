@@ -1,0 +1,19 @@
+reloj,corte,grupo,n,MAE,sesgo_medio,acierto_5a_%
+Inmunológico,Todos,Todos,119,6.52,-2.25,57.14
+Inmunológico,Edad,menos de 30,25,2.78,0.73,88.0
+Inmunológico,Edad,30 a 44,8,10.69,5.53,25.0
+Inmunológico,Edad,45 a 59,26,6.81,1.04,46.15
+Inmunológico,Edad,60 a 74,25,6.77,-5.38,48.0
+Inmunológico,Edad,75 o más,35,7.83,-6.38,57.14
+Inmunológico,Sexo,F,67,5.91,-2.4,55.22
+Inmunológico,Sexo,M,52,7.3,-2.06,59.62
+Epigenético,Todos,Todos,347,2.85,-0.23,84.15
+Epigenético,Edad,menos de 30,43,1.07,0.18,97.67
+Epigenético,Edad,30 a 44,48,2.49,0.74,93.75
+Epigenético,Edad,45 a 59,87,2.72,1.06,83.91
+Epigenético,Edad,60 a 74,98,2.93,0.21,84.69
+Epigenético,Edad,75 o más,71,4.21,-3.34,69.01
+Epigenético,Sexo,F,190,2.72,-0.36,84.21
+Epigenético,Sexo,M,157,3.0,-0.08,84.08
+Epigenético,Dataset,GSE87571,183,2.15,-0.25,90.71
+Epigenético,Dataset,Hannum,164,3.62,-0.22,76.83

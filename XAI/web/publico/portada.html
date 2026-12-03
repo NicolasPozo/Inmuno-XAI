@@ -218,8 +218,8 @@
         </a>
         <a class="reloj-link" href="epigenetico">
           <span class="fila"><span class="nombre">Reloj epigenético</span><span class="flecha" aria-hidden="true">→</span></span>
-          <span class="datos">500 sondas de metilación del ADN · ElasticNet · Hannum + GSE87571</span>
-          <span class="cifra">3,1 años <small>de error medio en el test</small></span>
+          <span class="datos">500 sondas de metilación del ADN · TabPFN v2 · Hannum + GSE87571</span>
+          <span class="cifra">2,85 años <small>de error medio en el test</small></span>
         </a>
       </div>
     </div>
@@ -260,7 +260,7 @@
         <article class="bloque">
           <span class="num">03</span>
           <h3>Explicable (XAI)</h3>
-          <p>Un número solo no basta. Cada reloj muestra qué variables pesan más, cómo cambia la edad estimada cuando cambia un marcador y, para cada paciente, qué lo hace parecer mayor o menor. Los dos se explican con <b>SHAP</b>: en el epigenético el cálculo es exacto, porque el modelo es lineal; en el inmunológico se estima probando combinaciones de biomarcadores.</p>
+          <p>Un número solo no basta. Cada reloj muestra qué variables pesan más, cómo cambia la edad estimada cuando cambia un marcador y, para cada paciente, qué lo hace parecer mayor o menor. Los dos usan TabPFN v2 y se explican con <b>SHAP</b>, que se estima a partir de las predicciones del modelo: en el inmunológico, probando combinaciones de biomarcadores; en el epigenético, con 501 variables, cambiándolas una a una en un orden al azar.</p>
         </article>
       </div>
     </div>
@@ -276,9 +276,9 @@
           <tbody>
             <tr><th scope="row">Qué mide</th><td>Proporciones de 16 tipos de células inmunes (CyTOF) y niveles de 29 citoquinas en suero, más el sexo</td><td>Metilación del ADN en sangre completa: 500 sondas CpG del array Illumina 450K, más el sexo</td></tr>
             <tr><th scope="row">Datos</th><td>Stanford 10K Immunomes: 473 personas (354 de entrenamiento y 119 de test)</td><td>Hannum GSE40279 (EE. UU.) y GSE87571 (Suecia): 1.385 personas (1.038 de entrenamiento y 347 de test)</td></tr>
-            <tr><th scope="row">Modelo</th><td>TabPFN v2, un transformer pre-entrenado para tablas</td><td>ElasticNet, un modelo lineal, el mismo tipo del reloj original de Hannum</td></tr>
-            <tr><th scope="row">Error medio en el test</th><td>6,5 años (R² 0,83)</td><td>3,1 años (R² 0,95)</td></tr>
-            <tr><th scope="row">Cómo se explica</th><td>Importancia por permutación, perfiles de dependencia parcial y SHAP estimado (KernelSHAP): enjambre, cascada por paciente y simulador «qué pasaría si»</td><td>SHAP exacto: enjambre, cascada por paciente y simulador «qué pasaría si»</td></tr>
+            <tr><th scope="row">Modelo</th><td>TabPFN v2, un transformer pre-entrenado para tablas</td><td>TabPFN v2, el mismo transformer del reloj inmunológico (bajó en 0,29 años el error del ElasticNet, el modelo lineal del reloj original de Hannum)</td></tr>
+            <tr><th scope="row">Error medio en el test</th><td>6,5 años (R² 0,83)</td><td>2,85 años (R² 0,96)</td></tr>
+            <tr><th scope="row">Cómo se explica</th><td>Importancia por permutación, perfiles de dependencia parcial y SHAP estimado (KernelSHAP): enjambre, cascada por paciente y simulador «qué pasaría si»</td><td>SHAP estimado por permutaciones, en los pacientes de test que se van explicando: enjambre, cascada por paciente y simulador «qué pasaría si»</td></tr>
           </tbody>
         </table>
       </div>

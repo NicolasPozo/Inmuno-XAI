@@ -1,7 +1,9 @@
 """
-PASO 5 - Entrenamiento y evaluación de 5 modelos de reloj epigenético.
+PASO 5 - Entrenamiento y evaluación de 6 modelos de reloj epigenético.
 
-Modelos : ElasticNet, SVR (RBF), Random Forest, LightGBM, XGBoost
+Modelos : TabPFN v2 (modelo final), ElasticNet, SVR (RBF), Random Forest, LightGBM, XGBoost
+          TabPFN v2 se usa con sus valores por defecto (no tiene búsqueda de hiperparámetros);
+          se eligió por el experimento experimentos/modelos_pesados/.
 Entrada : Datasets fusionados de datos.DATASETS (Hannum + GSE87571, solo pacientes reales)
 Salida  : resultados/entrenamiento/
           - auditoria_alucinaciones_modelos.csv  (test combinado)
@@ -17,6 +19,7 @@ Protocolo sin fuga de datos (el test nunca participa en ninguna decisión):
   5. Selección de las N_SONDAS_TOP sondas solo con train.
   6. La parada temprana de LightGBM/XGBoost se calcula en un fold de validación
      de train y luego se reentrena con todo train con ese número de árboles.
+Tiempo: ~35 min en CPU (TabPFN v2 tarda ~5 min; el resto es la búsqueda de los clásicos).
 """
 import os
 import time
@@ -98,8 +101,17 @@ print(f"   -> Muestras en Train: {X_train.shape[0]} pacientes")
 print(f"   -> Muestras en Test:  {X_test.shape[0]} pacientes no vistos")
 
 # ==============================================================================
-# 4. ESPACIO DE BÚSQUEDA PARA LOS 5 MODELOS
+# 4. MODELOS: TabPFN v2 (sin búsqueda) Y ESPACIO DE BÚSQUEDA DE LOS 5 CLÁSICOS
 # ==============================================================================
+def tabpfn_v2():
+    """TabPFN v2 con sus valores por defecto (igual que el reloj inmunológico)."""
+    from tabpfn import TabPFNRegressor
+    from tabpfn.constants import ModelVersion
+    modelo = TabPFNRegressor.create_default_for_version(ModelVersion.V2, device="cpu", random_state=0)
+    modelo.ignore_pretraining_limits = True  # 501 variables: una más que el límite de pre-entrenamiento (500)
+    return modelo
+
+
 pipe_enet = Pipeline([('scaler', StandardScaler()), ('model', ElasticNet(random_state=RANDOM_STATE, max_iter=2000))])
 param_enet = {'model__alpha': [0.001, 0.01, 0.05, 0.1, 0.5, 1.0], 'model__l1_ratio': [0.1, 0.3, 0.5, 0.7, 0.9]}
 
@@ -131,6 +143,7 @@ param_xgb = {
 }
 
 config_modelos = {
+    "TabPFN v2": (tabpfn_v2(), None, 0),  # sin búsqueda: valores por defecto
     "ElasticNet": (pipe_enet, param_enet, 15),
     "SVR (RBF)": (pipe_svr, param_svr, 15),
     "Random Forest": (rf, param_rf, 12),
@@ -165,6 +178,17 @@ def n_arboles_optimo(nombre, modelo):
 print("\n4. Optimizando hiperparámetros sobre train y validando en test...")
 
 for nombre, (estimador, grid, n_iter) in config_modelos.items():
+    if grid is None:
+        # TabPFN v2: no se afina. Su costo está en predecir (usa el train como contexto),
+        # así que el tiempo incluye la predicción del test.
+        print(f"\n   -> Entrenando {nombre} (valores por defecto)...")
+        t_inicio = time.perf_counter()
+        estimador.fit(X_train, y_train)
+        predicciones_test[nombre] = np.ravel(estimador.predict(X_test))
+        tiempos_entrenamiento[nombre] = time.perf_counter() - t_inicio
+        print(f"      * Tiempo total de entrenamiento + predicción: {tiempos_entrenamiento[nombre]:.2f} s")
+        continue
+
     print(f"\n   -> Optimizando {nombre} ({n_iter} combinaciones)...")
     
     # Inicia cronómetro de alta precisión
@@ -326,9 +350,10 @@ for nombre_test in ["Combinado", *p.nombres_lote]:
 # ==============================================================================
 # 7. VISUALIZACIÓN: DISPERSIÓN + DISTRIBUCIÓN RESIDUAL
 # ==============================================================================
-# Figura 1: Comparativa multipanel (5 modelos)
-fig, axes = plt.subplots(1, 5, figsize=(24, 5))
-colores = ['#4c72b0', '#55a868', '#c44e52', '#8172b3', '#ccb974']
+# Figura 1: Comparativa multipanel (un panel por modelo)
+n_modelos = len(predicciones_test)
+fig, axes = plt.subplots(1, n_modelos, figsize=(4.8 * n_modelos, 5))
+colores = ['#dd8452', '#4c72b0', '#55a868', '#c44e52', '#8172b3', '#ccb974']
 
 for idx, (nombre, preds) in enumerate(predicciones_test.items()):
     ax = axes[idx]
@@ -368,7 +393,7 @@ plt.savefig(os.path.join(carpeta_salida, "12_distribucion_residuos_alucinacion.p
 
 # Figura 3: Matrices de confusión (test combinado) para la clasificación >= EDAD_CORTE
 etiquetas = [f"< {EDAD_CORTE}", f">= {EDAD_CORTE}"]
-fig, axes = plt.subplots(1, 5, figsize=(24, 5))
+fig, axes = plt.subplots(1, n_modelos, figsize=(4.8 * n_modelos, 5))
 for idx, (nombre, preds) in enumerate(predicciones_test.items()):
     fila = df_confusion[(df_confusion['Test'] == "Combinado") & (df_confusion['Modelo'] == nombre)].iloc[0]
     matriz = np.array([[fila['VN'], fila['FP']], [fila['FN'], fila['VP']]])

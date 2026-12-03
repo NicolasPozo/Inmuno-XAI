@@ -1,0 +1,5 @@
+rho_escenario,MAE_epigenetico,MAE_epigenetico_calibrado,MAE_fusion,MAE_fusion_calibrada,corr_errores_calibrados,peso_inmune_calibrado,mejora_vs_epigenetico_original,repeticiones_con_mejora_%
+0.0,2.542,2.561,2.435,2.411,0.083,0.137,0.135,93.5
+0.2,2.545,2.563,2.614,2.59,0.28,0.137,-0.042,29.5
+0.4,2.564,2.58,2.779,2.763,0.498,0.137,-0.209,0.5
+0.6,2.576,2.585,2.867,2.858,0.633,0.137,-0.292,0.0

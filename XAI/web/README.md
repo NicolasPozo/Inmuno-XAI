@@ -20,7 +20,7 @@ python -X utf8 web/servidor.py
 
 Luego abre http://127.0.0.1:8000.
 
-- **Modelo epigenético:** queda listo al instante.
+- **Modelo epigenético (TabPFN, desde la v3.7):** se carga en segundo plano. TabPFN se ajusta con los 1.038 pacientes de train como contexto: unos 2 minutos con GPU y 4 sin ella. La variable de entorno `EI_EPI_DISPOSITIVO` (`cuda` o `cpu`) elige dónde corre; por defecto, la GPU si hay.
 - **Modelo inmunológico (TabPFN):** se carga en segundo plano y tarda unos segundos.
 - **Detener el servidor:** Ctrl+C.
 
@@ -52,7 +52,7 @@ La página del dashboard es **la misma** `dashboard/index.html`, sin copias:
 | `/datos/…` | `dashboard/datos/` |
 | `/media/…` | `dashboard/Media/` (el video de carga) |
 | `/ejemplos/…` | Los CSV de ejemplo |
-| `POST /api/inmunologico` y `POST /api/epigenetico` | Reciben el CSV en el cuerpo y devuelven `pacientes`, `aportes` y `avisos` en JSON. El inmunológico devuelve además `simulacion` (las curvas del simulador) y `oclusion` (el efecto de llevar cada biomarcador a la mediana, con el que se eligen los biomarcadores del simulador). |
+| `POST /api/inmunologico` y `POST /api/epigenetico` | Reciben el CSV en el cuerpo y devuelven `pacientes`, `aportes` y `avisos` en JSON. Los dos devuelven además `simulacion` (las curvas del simulador); el inmunológico, también `oclusion` (el efecto de llevar cada biomarcador a la mediana, con el que se eligen los biomarcadores del simulador). |
 | `GET /api/estado` | Indica si los modelos están listos. |
 
 ## Fondo animado
@@ -77,9 +77,11 @@ Las partículas se apartan al pasar el mouse.
 
 ## Qué calcula cada modelo
 
-- **Epigenético:** exacto, en menos de un segundo.
-  - Las sondas que falten se rellenan con la mediana del train, igual que `modelos/predecir_epigenetico.py`.
-  - La cascada es base + aporte de cada sonda.
+- **Epigenético (TabPFN, v3.7):** unos 1,5 minutos por paciente con GPU (unos 4 en CPU), por eso acepta hasta 3 pacientes por archivo.
+  - Las sondas que falten se rellenan con la mediana del train.
+  - **SHAP:** permutaciones antitéticas con la mediana del train como referencia, igual que los pacientes de test (`shap_permutacion` en `modelos_api.py`). Son unas 1.000 predicciones por paciente; la base más los 501 aportes da la edad predicha.
+  - **Simulador «qué pasaría si»:** las curvas de las 6 sondas con más aporte SHAP, moviendo una a la vez por los percentiles del train.
+  - Necesita `modelos/epigenetico_tabpfn/`, que llena `dashboard/exportar_epigenetico_tabpfn.py`.
 - **Inmunológico:** alrededor de 40 segundos para un paciente, más unos 20 por cada paciente adicional, en un CPU de 6 núcleos. Son dos llamadas al modelo:
   - **Edad y explicación SHAP (v3.1):** los valores SHAP se estiman con la librería `shap` (KernelExplainer), con la mediana del train como referencia y 500 combinaciones de biomarcadores por paciente (`N_SHAP` en `modelos_api.py`). La base más los 46 aportes da exactamente la edad predicha. Los pacientes de test se calcularon igual, con 1.000 combinaciones (`explicabilidad/shap_inmunologico.py`).
   - **Simulador «qué pasaría si»:** las curvas de los 6 biomarcadores que, llevados solos a la mediana del train, más cambian la edad de cada paciente.
@@ -91,7 +93,7 @@ Con los pacientes de ejemplo, la edad y los aportes coinciden con el dashboard: 
 ## El archivo que se sube
 
 - **Formato:** CSV separado por comas, o por punto y coma con coma decimal, como lo guarda Excel en español.
-- **Una fila por paciente**, con un máximo de 20.
+- **Una fila por paciente**, con un máximo de 20 (3 en el reloj epigenético).
 - **Columna `gender`:** obligatoria. Acepta Male/Female, M/F u Hombre/Mujer.
 - **Columna `age`:** opcional. Es la edad real y sirve para calcular la brecha.
 - **Columna `id`:** opcional. Es el nombre del paciente.
@@ -106,7 +108,7 @@ Los archivos no se guardan: el servidor los lee en memoria y responde. Los pacie
 - **Cuándo se cierra:** apenas termina el cálculo, después de mostrarse al menos 1,2 segundos para que no parpadee. Mientras tanto, el video se repite (sus primeros 9 segundos).
 - **Barra de progreso (v2.4):** muestra el avance real que informa el servidor. La página pide el cálculo con `?progreso=1` y el servidor responde una línea JSON por evento: la etapa y el avance varias veces por segundo, y al final el resultado o el error.
   - **Etapas del inmunológico:** leer el archivo, calcular la edad y la explicación SHAP, y calcular el simulador. Si el modelo todavía está cargando, se agrega esa etapa.
-  - **Etapas del epigenético:** leer el archivo y calcular la edad.
+  - **Etapas del epigenético:** las mismas (desde la v3.7). Cada reloj ajusta su propio tiempo por fila.
   - **Dentro de cada etapa:** TabPFN no informa su avance mientras predice, así que el avance se estima con las filas que predice en esa etapa (un costo fijo por llamada más un tiempo por fila, que se ajusta con cada cálculo). Así la estimación sirve igual para 1 paciente que para 20. La barra nunca llega al 100 % hasta que el cálculo termina de verdad.
   - **Texto bajo el video:** muestra la etapa y el porcentaje (por ejemplo, «Calculando el simulador · 74 %»).
 - **Movimiento reducido:** si el sistema lo pide, se muestra un cuadro fijo.
@@ -127,7 +129,7 @@ Hace falta un hosting que corra **Python con PyTorch**, por ejemplo un VPS, Rend
    | `dashboard/datos/` | ~5 MB |
    | `dashboard/Media/` | ~3 MB |
    | `modelos/final_tabpfn/` | ~47 MB |
-   | `modelos/epigenetico_elasticnet/` | — |
+   | `modelos/epigenetico_tabpfn/` | ~75 MB |
 
 2. **Instalar los paquetes:** `pip install -r web/requirements.txt`, mejor con torch para CPU, como indica el archivo. Desde la v3.1 incluye `shap`.
 3. **Arrancar el servidor** con `HOST=0.0.0.0` y el puerto que dé el hosting en `PORT`:

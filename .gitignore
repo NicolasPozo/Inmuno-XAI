@@ -62,3 +62,6 @@ XAI/dashboard/datos/epi_confusion.json
 **/predicciones_test_banco.csv
 **/predicciones_test_df_train_*.csv
 Modelo 2/experimentos/01_modelo_inicial/resultados/logs/
+
+# --- Fusión exploratoria (parejas sintéticas con IDs, edades y predicciones de ImmPort) ---
+Fusion/datos/

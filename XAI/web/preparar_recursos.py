@@ -8,7 +8,9 @@
 # 2. Archivos de ejemplo para subir en la página -> web/publico/ejemplos/
 #    (pacientes reales del test, con su edad).
 # 3. Comprueba que el cálculo de la página da lo mismo que el dashboard para
-#    esos pacientes.
+#    esos pacientes. En el epigenético (TabPFN, desde la v3.7) el orden al azar de la
+#    permutación de SHAP cambia entre el servidor y los datos de la página, así que
+#    los aportes se comparan con más tolerancia.
 #
 # Lee "Modelo 2/Datasets/pareados.csv" y las cachés de "Modelo 1/Datasets".
 # Esos archivos no hacen falta para correr ni desplegar la página.
@@ -59,7 +61,10 @@ print(f"Ejemplo inmunológico: {ids_inm}")
 # 2. Modelo epigenético: ejemplo leído de las cachés (solo las filas necesarias)
 # ------------------------------------------------------------------------------
 epi = api.Epigenetico()
-ept = pd.DataFrame(leer("epi_pacientes_test")).sort_values("brecha_edad", ascending=False)
+epi.listo.wait()
+if epi.error:
+    sys.exit(epi.error)
+ept = pd.DataFrame(leer("epi_tabpfn_pacientes")).sort_values("brecha_edad", ascending=False)  # pacientes ya explicados
 ids_epi = [ept["id"].iloc[0], ept["id"].iloc[len(ept) // 2]]
 M1 = os.path.join(TITULO, "Modelo 1", "Datasets")
 todas = np.load(os.path.join(M1, "cache_matriz_completa", "sondas_cpg.npy"), allow_pickle=True)
@@ -98,7 +103,7 @@ def comparar(nombre, res, pacientes, aportes, campo_ap="aporte_anos", tol_pred=0
     return ok
 
 ok_epi = comparar("Epigenético", epi.predecir(open(os.path.join(EJEMPLOS, "ejemplo_epigenetico.csv"), encoding="utf-8").read()),
-                  "epi_pacientes_test", "epi_aportes")
+                  "epi_tabpfn_pacientes", "epi_tabpfn_aportes", tol_pred=0.1, tol_ap=0.25)
 print("Cargando el modelo inmunológico (TabPFN)...")
 inm = api.Inmunologico()
 ok_inm = comparar("Inmunológico", inm.predecir(open(os.path.join(EJEMPLOS, "ejemplo_inmunologico.csv"), encoding="utf-8").read()),

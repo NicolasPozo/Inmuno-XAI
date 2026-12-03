@@ -343,7 +343,7 @@
       </button>
       <button type="button" data-modelo-btn="epi" aria-pressed="false" id="btn-modelo-epi">
         <span class="ei-mname">Epigenético</span>
-        <span class="ei-msub">Metilación del ADN · ElasticNet · Hannum + GSE87571</span>
+        <span class="ei-msub">Metilación del ADN · TabPFN v2 · Hannum + GSE87571</span>
         <span class="ei-arrow" aria-hidden="true">→</span>
       </button>
     </div>
@@ -566,14 +566,14 @@
   </section>
   </div>
 
-  <!-- ====================== MODELO EPIGENÉTICO (ElasticNet) ====================== -->
+  <!-- ====================== MODELO EPIGENÉTICO (TabPFN v2, desde la v3.7) ====================== -->
   <div class="ei-page ei-model" data-modelo="epi" id="modelo-epi" hidden>
     <div class="ei-model-head">
       <span class="ei-eyebrow ei-titulo-modelo">Modelo <span class="ei-acc">epigenético</span></span>
       <h2 class="ei-display">La metilación del ADN como <span class="ei-acc">reloj</span>.</h2>
       <span class="ei-deco ei-adn" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i></span>
     </div>
-    <p class="ei-lead">El modelo estima la edad a partir de la metilación del ADN en sangre: <span data-draw="constante" data-nombre="K_ELEGIDO">—</span> sondas CpG del array Illumina 450K, más el sexo. En los pacientes de test se equivoca en promedio <b data-draw="num" data-source="epi_metricas" data-field="MAE" data-where="prueba=test" data-fmt="f2">—</b> años; en la cohorte Hannum, la que se usa para comparar con otros relojes, <b data-draw="num" data-source="epi_metricas" data-field="MAE" data-where="prueba=hannum" data-fmt="f2">—</b> años.</p>
+    <p class="ei-lead">El modelo, TabPFN v2, estima la edad a partir de la metilación del ADN en sangre: <span data-draw="constante" data-nombre="K_ELEGIDO">—</span> sondas CpG del array Illumina 450K, más el sexo. En los pacientes de test se equivoca en promedio <b data-draw="num" data-source="epi_tabpfn_metricas" data-field="MAE" data-where="prueba=test" data-fmt="f2">—</b> años; en la cohorte Hannum, la que se usa para comparar con otros relojes, <b data-draw="num" data-source="epi_tabpfn_metricas" data-field="MAE" data-where="prueba=hannum" data-fmt="f2">—</b> años.</p>
 
     <nav class="ei-tabs" role="tablist" aria-label="Secciones del modelo epigenético">
       <span class="ei-tab-ind" aria-hidden="true"></span>
@@ -587,19 +587,19 @@
       <div class="ei-tiles">
         <div class="ei-card ei-tile" id="tile-epi-mae">
           <span class="ei-label">Error medio en el test (MAE)</span>
-          <span class="ei-big"><span data-draw="num" data-source="epi_metricas" data-field="MAE" data-where="prueba=test" data-fmt="f2">—</span> años</span>
+          <span class="ei-big"><span data-draw="num" data-source="epi_tabpfn_metricas" data-field="MAE" data-where="prueba=test" data-fmt="f2">—</span> años</span>
         </div>
         <div class="ei-card ei-tile" id="tile-epi-r2">
           <span class="ei-label">Varianza explicada en el test de Hannum (R²)</span>
-          <span class="ei-big" data-draw="num" data-source="epi_metricas" data-field="R2" data-where="prueba=hannum" data-fmt="f3">—</span>
+          <span class="ei-big" data-draw="num" data-source="epi_tabpfn_metricas" data-field="R2" data-where="prueba=hannum" data-fmt="f3">—</span>
         </div>
         <div class="ei-card ei-tile" id="tile-epi-acierto">
           <span class="ei-label">Pacientes de test con error de ±<span data-draw="umbral">—</span> años o menos</span>
-          <span class="ei-big"><span data-draw="num" data-source="epi_metricas" data-field="acierto5" data-where="prueba=test" data-fmt="f1">—</span> %</span>
+          <span class="ei-big"><span data-draw="num" data-source="epi_tabpfn_metricas" data-field="acierto5" data-where="prueba=test" data-fmt="f1">—</span> %</span>
         </div>
         <div class="ei-card ei-tile" id="tile-epi-cv">
           <span class="ei-label">Error medio en validación cruzada (5 folds)</span>
-          <span class="ei-big"><span data-draw="num" data-source="epi_metricas" data-field="MAE" data-where="prueba=cv" data-fmt="f2">—</span> años</span>
+          <span class="ei-big"><span data-draw="num" data-source="epi_tabpfn_metricas" data-field="MAE" data-where="prueba=cv" data-fmt="f2">—</span> años</span>
         </div>
       </div>
 
@@ -607,7 +607,7 @@
         <h2>Validación cruzada y test, por cohorte</h2>
         <p class="ei-note">MAE y RMSE en años. El test se separó antes de todo (25 % de cada cohorte) y se usó una sola vez. El R² combinado es más alto que el de cada cohorte porque juntar dos cohortes con distinto rango de edad aumenta la varianza; para comparar con otros relojes conviene el de Hannum.</p>
         <div class="ei-tablebox">
-          <table data-source="epi_metricas" data-row-key="prueba">
+          <table data-source="epi_tabpfn_metricas" data-row-key="prueba">
             <thead><tr>
               <th data-field="evaluacion">Prueba</th>
               <th data-field="MAE" class="ei-num">MAE</th>
@@ -616,7 +616,7 @@
               <th data-field="r" class="ei-num">r</th>
               <th data-field="acierto5" class="ei-num">Acierto (%)</th>
             </tr></thead>
-            <tbody data-draw="tabla-metricas" data-source="epi_metricas"></tbody>
+            <tbody data-draw="tabla-metricas" data-source="epi_tabpfn_metricas"></tbody>
           </table>
         </div>
       </div>
@@ -630,15 +630,15 @@
         </div>
       </div>
       <div class="ei-card" id="card-epi-modelos">
-        <h2>Cinco algoritmos en el mismo test</h2>
-        <p class="ei-note">MAE en años en los pacientes de test de la cohorte elegida; menor es mejor. ElasticNet tuvo el menor error y es el modelo final.</p>
-        <div class="ei-legend"><span><i class="ei-sw" data-sw="0"></i>ElasticNet (final)</span><span><i class="ei-sw" data-sw="muted"></i>Otros algoritmos</span></div>
-        <div class="ei-chart dash-skeleton" data-draw="epi-modelos" data-source="epi_modelos" id="chart-epi-modelos"></div>
+        <h2>Ocho algoritmos en el mismo test</h2>
+        <p class="ei-note">MAE en años en los pacientes de test de la cohorte elegida; menor es mejor. Cinco algoritmos clásicos y tres modelos tabulares recientes, con los mismos pacientes de train, las mismas 500 sondas y el mismo test. TabPFN v2 y TabM empatan (2,85 y 2,84 años en las dos cohortes juntas) y bajan el error del ElasticNet en unos 0,29 años; TabPFN v2 es el modelo final, el mismo algoritmo del reloj inmunológico.</p>
+        <div class="ei-legend"><span><i class="ei-sw" data-sw="0"></i>TabPFN v2 (final)</span><span><i class="ei-sw" data-sw="2"></i>Otros modelos tabulares recientes</span><span><i class="ei-sw" data-sw="muted"></i>Algoritmos clásicos</span></div>
+        <div class="ei-chart dash-skeleton" data-draw="epi-modelos" data-source="epi_tabpfn_modelos" id="chart-epi-modelos"></div>
       </div>
       <div class="ei-grid">
         <div class="ei-card" id="card-epi-aprendizaje">
           <h2>¿Hacen falta más pacientes?</h2>
-          <p class="ei-note">MAE de validación (años) al entrenar con una parte creciente del train. Si la curva se aplana, sumar pacientes ayuda poco. La línea punteada es el error de ElasticNet en los mismos pacientes con que se entrenó.</p>
+          <p class="ei-note">MAE de validación (años) al entrenar con una parte creciente del train. Si la curva se aplana, sumar pacientes ayuda poco. La línea punteada es el error de ElasticNet en los mismos pacientes con que se entrenó. Esta curva y la de sondas se hicieron con los algoritmos clásicos, antes de pasar a TabPFN, que tarda unos 4 minutos por ajuste.</p>
           <div class="ei-legend" data-draw="epi-leyenda-modelos" data-source="epi_curva_aprendizaje"></div>
           <div class="ei-chart dash-skeleton" data-draw="epi-aprendizaje" data-source="epi_curva_aprendizaje" id="chart-epi-aprendizaje"></div>
         </div>
@@ -653,59 +653,59 @@
 
     <!-- ------------------------- QUÉ MIRA EL MODELO ------------------------- -->
     <section class="ei-page" id="epi-explicabilidad" data-page="epi-explicabilidad" hidden>
-      <p class="ei-lead">ElasticNet es un modelo lineal: cada sonda tiene un coeficiente fijo, que dice cuántos años suma o resta cuando su metilación sube una desviación estándar. La explicación es exacta, sin aproximaciones. De las <b data-draw="num" data-source="epi_coef_resumen" data-field="total" data-fmt="d">—</b> variables, <b data-draw="num" data-source="epi_coef_resumen" data-field="activas" data-fmt="d">—</b> quedaron con coeficiente distinto de cero.</p>
-      <div class="ei-card" id="card-epi-coef">
-        <h2>Sondas con más peso en el modelo</h2>
-        <p class="ei-note">Las <span data-draw="constante" data-nombre="TOP_COEF">—</span> variables con el coeficiente más grande, en años por desviación estándar. cg16867657 está en el gen ELOVL2, el marcador de edad más replicado en la literatura.</p>
-        <div class="ei-legend"><span><i class="ei-sw" data-sw="1"></i>Más metilación, más edad</span><span><i class="ei-sw" data-sw="0"></i>Más metilación, menos edad</span></div>
-        <div class="ei-chart ei-tall dash-skeleton" data-draw="epi-coeficientes" data-source="epi_coeficientes" id="chart-epi-coef"></div>
+      <p class="ei-lead">TabPFN v2 no es lineal ni tiene coeficientes, así que su explicación se estima con SHAP. Se parte de un paciente de referencia, con las 501 variables en la mediana del train (edad predicha: <b data-draw="num" data-source="epi_tabpfn_pacientes" data-field="base" data-fmt="f1">—</b> años), y la diferencia con la edad predicha de cada paciente se reparte entre sus variables. Con 501 variables, los valores se estiman con permutaciones: en un orden al azar, cada variable pasa del valor de referencia al del paciente, y después de vuelta; su aporte es el promedio de cuánto movió la edad predicha en los dos sentidos. Cada valor tiene un error cercano a 0,02 años y la suma reproduce la edad predicha. Explicar a un paciente toma unos 2 minutos en la GPU, así que los <b data-draw="num" data-source="epi_tabpfn_estado" data-field="explicados" data-fmt="d">—</b> pacientes de test se calcularon de antemano.</p>
+      <div class="ei-card" id="card-epi-imp">
+        <h2>Sondas con más aporte en el modelo</h2>
+        <p class="ei-note">Aporte medio en valor absoluto (años) de las <span data-draw="constante" data-nombre="TOP_IMP_EPI">—</span> variables principales en los pacientes explicados: cuánto mueve cada una la edad predicha de un paciente típico. El color dice si más metilación suma o resta años. Cada anillo es el aporte de esa sonda en el ElasticNet, el modelo anterior, explicado de forma exacta con la misma referencia y los mismos pacientes. cg16867657 está en el gen ELOVL2, el marcador de edad más replicado en la literatura.</p>
+        <div class="ei-legend"><span><i class="ei-sw" data-sw="1"></i>Más metilación, más edad</span><span><i class="ei-sw" data-sw="0"></i>Más metilación, menos edad</span><span><i class="ei-sw ei-sw-anillo"></i>ElasticNet (modelo anterior)</span></div>
+        <div class="ei-chart ei-tall dash-skeleton" data-draw="epi-importancia" data-source="epi_tabpfn_importancia" id="chart-epi-imp"></div>
       </div>
 
       <h2 id="epi-shap">Aporte de cada sonda en cada paciente (SHAP)</h2>
-      <p class="ei-lead">El coeficiente dice cuánto pesa una sonda; el aporte dice cuántos años movió la edad predicha de cada paciente. En un modelo lineal el aporte es exactamente su valor SHAP: coeficiente × metilación estandarizada del paciente. Todo se calcula con los <b data-draw="conteo" data-source="epi_pacientes_test">—</b> pacientes de test.</p>
+      <p class="ei-lead">El aporte medio resume; aquí se ve cada paciente. Todo se calcula con los <b data-draw="conteo" data-source="epi_tabpfn_pacientes">—</b> pacientes de test, que el modelo no vio al entrenarse.</p>
       <div class="ei-grid">
         <div class="ei-card" id="card-epi-acumulado">
           <h2>¿Cuántas sondas hacen el trabajo?</h2>
           <p class="ei-note">Parte del aporte total (suma de los aportes medios en valor absoluto) que explican las variables, ordenadas de mayor a menor aporte. Las <b data-draw="num" data-source="epi_shap_resumen" data-field="top" data-fmt="d">—</b> primeras explican solo el <b data-draw="num" data-source="epi_shap_resumen" data-field="parte_top" data-fmt="f1">—</b> %; hacen falta <b data-draw="num" data-source="epi_shap_resumen" data-field="n50" data-fmt="d">—</b> para la mitad y <b data-draw="num" data-source="epi_shap_resumen" data-field="n80" data-fmt="d">—</b> para el 80 %. El reloj reparte la edad entre muchas sondas.</p>
-          <div class="ei-chart dash-skeleton" data-draw="epi-acumulado" data-source="epi_importancia" id="chart-epi-acumulado"></div>
+          <div class="ei-chart dash-skeleton" data-draw="epi-acumulado" data-source="epi_tabpfn_importancia" id="chart-epi-acumulado"></div>
         </div>
         <div class="ei-card" id="card-epi-imp-cohorte">
           <h2>¿Pesan igual en las dos cohortes?</h2>
-          <p class="ei-note">Aporte medio en valor absoluto (años) de las <span data-draw="constante" data-nombre="TOP_SHAP">—</span> sondas principales, en los pacientes de test de cada cohorte. Cuando los puntos se separan, la sonda mueve más la edad en una cohorte que en la otra.</p>
+          <p class="ei-note">Aporte medio en valor absoluto (años) de las <span data-draw="constante" data-nombre="TOP_SHAP">—</span> sondas principales, en los pacientes explicados de cada cohorte. Cuando los puntos se separan, la sonda mueve más la edad en una cohorte que en la otra.</p>
           <div class="ei-legend"><span><i class="ei-sw" data-sw="2"></i>Hannum</span><span><i class="ei-sw" data-sw="3"></i>GSE87571</span></div>
-          <div class="ei-chart ei-tall dash-skeleton" data-draw="epi-imp-cohorte" data-source="epi_importancia" id="chart-epi-imp-cohorte"></div>
+          <div class="ei-chart ei-tall dash-skeleton" data-draw="epi-imp-cohorte" data-source="epi_tabpfn_importancia" id="chart-epi-imp-cohorte"></div>
         </div>
       </div>
       <div class="ei-card" id="card-epi-enjambre">
         <h2>Un punto por paciente: enjambre SHAP</h2>
-        <p class="ei-note">Cada punto es un paciente de test. A la derecha del cero, la sonda lo hace parecer mayor; a la izquierda, menor. El color es su metilación en esa sonda: así se ve si mucha metilación suma o resta años. Haz clic en un punto para explicar a ese paciente.</p>
+        <p class="ei-note">Cada punto es un paciente de test explicado. A la derecha del cero, la sonda lo hace parecer mayor; a la izquierda, menor. El color es su metilación en esa sonda: así se ve si mucha metilación suma o resta años. Haz clic en un punto para explicar a ese paciente.</p>
         <div class="ei-legend"><span>Metilación baja <i class="ei-grad" data-grad></i> alta</span></div>
-        <div class="ei-chart ei-tall dash-skeleton" data-draw="epi-enjambre" data-source="epi_shap" id="chart-epi-enjambre"></div>
+        <div class="ei-chart ei-tall dash-skeleton" data-draw="epi-enjambre" data-source="epi_tabpfn_shap" id="chart-epi-enjambre"></div>
       </div>
       <div class="ei-card" id="card-epi-calor">
         <h2>Qué sondas empujan la edad en cada grupo de edad</h2>
-        <p class="ei-note">Aporte medio (años) de cada sonda según la edad real del paciente de test. Un buen reloj usa la misma sonda para restar años a los jóvenes y sumarlos a los mayores; una sonda que solo cambia en un extremo aporta sobre todo ahí.</p>
+        <p class="ei-note">Aporte medio (años) de cada sonda según la edad real del paciente de test explicado; arriba, cuántos pacientes hay en cada grupo. Un buen reloj usa la misma sonda para restar años a los jóvenes y sumarlos a los mayores; una sonda que solo cambia en un extremo aporta sobre todo ahí.</p>
         <div class="ei-legend"><span><i class="ei-sw" data-sw="1"></i>Suma años</span><span><i class="ei-sw" data-sw="0"></i>Resta años</span></div>
         <div class="ei-chart ei-tall dash-skeleton" data-draw="epi-calor" data-source="epi_por_edad" id="chart-epi-calor"></div>
       </div>
       <div class="ei-card" id="card-epi-sonda">
         <h2>Metilación de una sonda según la edad</h2>
-        <p class="ei-note">Valor beta (0 = nada metilada, 1 = totalmente metilada) de cada paciente de test. Las sondas son las 15 de más peso.</p>
+        <p class="ei-note">Valor beta (0 = nada metilada, 1 = totalmente metilada) de cada uno de los 347 pacientes de test. Las sondas son las 15 con más aporte SHAP.</p>
         <div class="ei-controls">
           <label for="sel-epi-sonda" class="ei-note">Sonda</label>
-          <select id="sel-epi-sonda" data-draw="sel-sonda" data-source="epi_sondas_edad"></select>
+          <select id="sel-epi-sonda" data-draw="sel-sonda" data-source="epi_tabpfn_sondas_edad"></select>
           <div class="ei-legend"><span><i class="ei-sw" data-sw="2"></i>Hannum</span><span><i class="ei-sw" data-sw="3"></i>GSE87571</span></div>
         </div>
-        <div class="ei-chart dash-skeleton" data-draw="epi-sonda-edad" data-source="epi_sondas_edad" id="chart-epi-sonda"></div>
+        <div class="ei-chart dash-skeleton" data-draw="epi-sonda-edad" data-source="epi_tabpfn_sondas_edad" id="chart-epi-sonda"></div>
       </div>
     </section>
 
     <!-- --------------------------- PACIENTE --------------------------- -->
     <section class="ei-page" id="epi-paciente" data-page="epi-paciente" hidden>
-      <p class="ei-lead">Elige un paciente del test. Como el modelo es lineal, su edad predicha es exactamente la base (<b data-draw="pac-num" data-source="epi_pacientes_test" data-field="base" data-fmt="f2">—</b> años, la edad media del train) más la suma de lo que aporta cada variable.</p>
+      <p class="ei-lead">Elige uno de los <b data-draw="conteo" data-source="epi_tabpfn_pacientes">—</b> pacientes de test. Su edad predicha es la base (<b data-draw="pac-num" data-source="epi_tabpfn_pacientes" data-field="base" data-fmt="f2">—</b> años, la edad predicha del paciente de referencia, con todas las variables en la mediana del train) más la suma de los valores SHAP de sus 501 variables.</p>
       <div class="ei-controls">
         <label for="sel-epi-paciente" class="ei-note">Paciente de test</label>
-        <select id="sel-epi-paciente" data-draw="sel-paciente" data-source="epi_pacientes_test"></select>
+        <select id="sel-epi-paciente" data-draw="sel-paciente" data-source="epi_tabpfn_pacientes"></select>
       </div>
       <!-- Agregar un paciente: solo aparece fuera de Claude, cuando hay un servidor que calcula la edad -->
       <div class="ei-subir-acciones" data-subir-acciones hidden>
@@ -716,7 +716,7 @@
         <div class="ei-card ei-subir-zona" data-subir-zona="epi" role="button" tabindex="0" aria-label="Subir el archivo CSV de un paciente">
           <span class="ei-subir-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></span>
           <h2>Arrastra aquí el archivo del paciente</h2>
-          <p class="ei-note">o <u>haz clic para elegirlo</u> · CSV, hasta 20 pacientes</p>
+          <p class="ei-note">o <u>haz clic para elegirlo</u> · CSV, hasta <span data-draw="constante" data-nombre="MAX_SUBIDA_EPI">—</span> pacientes</p>
         </div>
         <input type="file" accept=".csv,text/csv" data-subir-input="epi" hidden>
         <div class="ei-card ei-subir-ayuda">
@@ -726,7 +726,7 @@
             <li>Una columna <b>gender</b> con Male o Female.</li>
             <li>Opcional: <b>age</b>, la edad real, para calcular la brecha, e <b>id</b>, el nombre del paciente.</li>
             <li>Basta con las 500 sondas del modelo; las demás columnas se ignoran. Las que falten se rellenan con la mediana del train y, si falta más del 10 %, se avisa.</li>
-            <li>El cálculo es exacto, igual que la cascada de los pacientes de test.</li>
+            <li>El cálculo tarda unos <span data-draw="constante" data-nombre="MIN_SUBIDA_EPI">—</span> minutos por paciente: TabPFN predice la edad, estima los valores SHAP con permutaciones (unas 1.000 predicciones por paciente, igual que en los pacientes de test) y calcula las curvas del simulador «qué pasaría si». Por eso se aceptan hasta <span data-draw="constante" data-nombre="MAX_SUBIDA_EPI">—</span> pacientes por archivo.</li>
           </ul>
           <div class="ei-subir-botones">
             <a class="ei-subir-ejemplo" href="ejemplos/ejemplo_epigenetico.csv" download>Archivo de ejemplo</a>
@@ -741,29 +741,29 @@
       </div>
       <div class="ei-resultados" data-resultados="epi">
       <div class="ei-facts">
-        <div class="ei-card ei-tile"><span class="ei-label">Edad real</span><span class="ei-big"><span data-draw="pac-num" data-source="epi_pacientes_test" data-field="edad_real" data-fmt="f1">—</span> años</span></div>
-        <div class="ei-card ei-tile"><span class="ei-label">Edad predicha</span><span class="ei-big"><span data-draw="pac-num" data-source="epi_pacientes_test" data-field="edad_predicha" data-fmt="f1">—</span> años</span></div>
-        <div class="ei-card ei-tile"><span class="ei-label">Brecha (predicha − real)</span><span class="ei-big"><span data-draw="pac-num" data-source="epi_pacientes_test" data-field="brecha_edad" data-fmt="s1">—</span> años</span></div>
-        <div class="ei-card ei-tile"><span class="ei-label">Cohorte · sexo</span><span class="ei-big"><span data-draw="pac-txt" data-source="epi_pacientes_test" data-field="cohorte">—</span> · <span data-draw="pac-txt" data-source="epi_pacientes_test" data-field="sexo">—</span></span></div>
+        <div class="ei-card ei-tile"><span class="ei-label">Edad real</span><span class="ei-big"><span data-draw="pac-num" data-source="epi_tabpfn_pacientes" data-field="edad_real" data-fmt="f1">—</span> años</span></div>
+        <div class="ei-card ei-tile"><span class="ei-label">Edad predicha</span><span class="ei-big"><span data-draw="pac-num" data-source="epi_tabpfn_pacientes" data-field="edad_predicha" data-fmt="f1">—</span> años</span></div>
+        <div class="ei-card ei-tile"><span class="ei-label">Brecha (predicha − real)</span><span class="ei-big"><span data-draw="pac-num" data-source="epi_tabpfn_pacientes" data-field="brecha_edad" data-fmt="s1">—</span> años</span></div>
+        <div class="ei-card ei-tile"><span class="ei-label">Cohorte · sexo</span><span class="ei-big"><span data-draw="pac-txt" data-source="epi_tabpfn_pacientes" data-field="cohorte">—</span> · <span data-draw="pac-txt" data-source="epi_tabpfn_pacientes" data-field="sexo">—</span></span></div>
       </div>
       <div class="ei-card" id="card-epi-cascada">
         <h2>De la base a la edad predicha, sonda por sonda</h2>
-        <p class="ei-note">Cascada exacta: parte de la base (la edad media del train) y suma el aporte de las 15 variables con más efecto en este paciente; la última barra junta a todas las demás. Donde termina la cascada está la edad predicha. La línea punteada es la edad real.</p>
+        <p class="ei-note">Cascada de valores SHAP: parte de la base (la edad predicha del paciente de referencia) y suma el aporte de las 15 variables con más efecto en este paciente; la última barra junta a todas las demás. Donde termina la cascada está la edad predicha. La línea punteada es la edad real.</p>
         <div class="ei-legend"><span><i class="ei-sw" data-sw="1"></i>Lo hace parecer mayor</span><span><i class="ei-sw" data-sw="0"></i>Lo hace parecer menor</span><span><i class="ei-sw" data-sw="muted"></i>Resto de variables</span></div>
-        <div class="ei-chart ei-tall dash-skeleton" data-draw="epi-cascada" data-source="epi_aportes epi_pacientes_test" id="chart-epi-cascada"></div>
+        <div class="ei-chart ei-tall dash-skeleton" data-draw="epi-cascada" data-source="epi_tabpfn_aportes epi_tabpfn_pacientes" id="chart-epi-cascada"></div>
       </div>
       <div class="ei-card" id="card-epi-simulador">
         <h2>¿Qué pasaría si cambiara su metilación?</h2>
-        <p class="ei-note">Mueve la metilación de las <span data-draw="constante" data-nombre="SIM_SONDAS">—</span> sondas que más pesan en este paciente y mira cómo cambia su edad predicha. El cálculo es el del modelo, exacto; cada deslizador va del percentil 1 al 99 del train. Es una exploración del modelo, no una predicción biológica: en una persona real, las sondas correlacionadas cambian juntas.</p>
+        <p class="ei-note">Mueve la metilación de las <span data-draw="constante" data-nombre="SIM_SONDAS">—</span> sondas con más aporte SHAP en este paciente y mira cómo cambia su edad predicha. Cada deslizador va del percentil 1 al 99 del train. Se mueve <b>una sonda a la vez</b>: al mover una, las demás vuelven al valor del paciente. TabPFN tarda demasiado para calcular en vivo, así que cada curva se calculó de antemano con el modelo real en 9 puntos y aquí se interpola entre ellos; no se pueden sumar los cambios de varias sondas porque TabPFN las combina. Es una exploración del modelo, no una predicción biológica: en una persona real, las sondas correlacionadas cambian juntas.</p>
         <div class="ei-facts">
-          <div class="ei-card ei-tile"><span class="ei-label">Edad predicha simulada</span><span class="ei-big"><span data-draw="sim-edad" data-source="epi_aportes epi_pacientes_test epi_coeficientes">—</span> años</span></div>
-          <div class="ei-card ei-tile"><span class="ei-label">Cambio frente a la edad predicha</span><span class="ei-big"><span data-draw="sim-cambio" data-source="epi_aportes epi_pacientes_test epi_coeficientes">—</span> años</span></div>
+          <div class="ei-card ei-tile"><span class="ei-label">Edad predicha simulada</span><span class="ei-big"><span data-draw="sim-edad" data-source="epi_tabpfn_simulador epi_tabpfn_pacientes">—</span> años</span></div>
+          <div class="ei-card ei-tile"><span class="ei-label">Cambio frente a la edad predicha</span><span class="ei-big"><span data-draw="sim-cambio" data-source="epi_tabpfn_simulador epi_tabpfn_pacientes">—</span> años</span></div>
         </div>
         <div class="ei-controls">
           <button type="button" class="ei-reset" data-sim-reset>Volver a los valores del paciente</button>
         </div>
         <div class="ei-legend"><span><i class="ei-sw" data-sw="muted"></i>Edad predicha</span><span><i class="ei-sw" data-sw="0"></i>Edad simulada</span><span><i class="ei-linea"></i>Edad real</span></div>
-        <div class="ei-sim dash-skeleton" data-draw="epi-simulador" data-source="epi_aportes epi_pacientes_test epi_coeficientes" id="sim-epi"></div>
+        <div class="ei-sim dash-skeleton" data-draw="epi-simulador" data-source="epi_tabpfn_simulador epi_tabpfn_pacientes" id="sim-epi"></div>
       </div>
       </div>
     </section>
@@ -791,9 +791,11 @@
   // Referencias fijas de los modelos: se escriben en el texto con dash.draw('constante')
   const CONSTANTES = {
     K_ELEGIDO: 500,         // número de sondas del modelo final (también la línea de referencia en la curva de sondas)
-    TOP_COEF: 20,           // sondas que muestra el gráfico de coeficientes
+    TOP_IMP_EPI: 20,        // variables del gráfico de aporte medio del reloj epigenético
     TOP_SHAP: 20,           // sondas del gráfico de importancia por cohorte
-    SIM_SONDAS: 6,          // sondas que se pueden mover en el simulador
+    SIM_SONDAS: 6,          // sondas que se pueden mover en el simulador (N_SIM en shap_epigenetico_pagina.py)
+    MIN_SUBIDA_EPI: 2,      // minutos aproximados por paciente epigenético subido (SHAP por permutaciones)
+    MAX_SUBIDA_EPI: 3,      // pacientes por archivo en el reloj epigenético (MAX_PACIENTES_EPI en modelos_api.py)
     SIM_BIOMARCADORES: 6,   // biomarcadores del simulador inmunológico (los fija exportar_simulador_inmune.py)
     // SHAP del modelo inmunológico (explicabilidad/shap_inmunologico.py y web/modelos_api.py)
     SHAP_COMBINACIONES: 1000,       // combinaciones de biomarcadores por paciente de test
@@ -1180,7 +1182,7 @@
 
   // ---------- paciente ----------
   // Cada modelo guarda su paciente elegido en un parámetro propio.
-  const PARAM_PAC = { pacientes_test: 'paciente', epi_pacientes_test: 'epipaciente' };
+  const PARAM_PAC = { pacientes_test: 'paciente', epi_tabpfn_pacientes: 'epipaciente' };
   const pacienteActual = (src = 'pacientes_test') => {
     const d = datos(src);
     if (d.status !== 'ok') return null;
@@ -1275,39 +1277,11 @@
   });
 
   // =====================================================================
-  // MODELO EPIGENÉTICO (ElasticNet, 500 sondas CpG + sexo)
+  // MODELO EPIGENÉTICO (TabPFN v2, 500 sondas CpG + sexo; antes de la v3.7, ElasticNet)
   // =====================================================================
   const cohorteActual = () => dash.params().epicohorte || 'Combinado';
 
-  dash.calc('epi_coef_resumen', {
-    inputs: ['epi_coeficientes'], title: 'Variables activas del ElasticNet',
-    description: 'Número total de variables del modelo y cuántas tienen coeficiente distinto de cero.',
-    fn: (epi_coeficientes) => [{ total: epi_coeficientes.length, activas: epi_coeficientes.filter((r) => r.coeficiente !== 0).length }],
-  });
   // ---------- ayudas de dibujo ----------
-  // Barras horizontales a ambos lados de cero (coeficientes y aportes por paciente).
-  const barrasDivergentes = (el, rows, c) => {
-    const W = Math.max(300, el.clientWidth), bh = 18, gap = 10;
-    const labelW = d3.max(rows, (r) => textWidth(c.etiqueta(r))) + 12;
-    const H = rows.length * (bh + gap) + 28, m = { l: labelW, r: 52 };
-    const ext = d3.max(rows, (r) => Math.abs(c.valor(r))) || 1;
-    const vw = d3.max(rows, (r) => textWidth(FMT.s2(c.valor(r)))) + 8; // sitio para el valor a la izquierda de la barra más negativa
-    const x = d3.scaleLinear([-ext * 1.1, ext * 1.1], [m.l + 30 + vw, W - m.r]);
-    const svg = svgFor(el, W, H); const tip = tooltip(el); const g = svg.append('g');
-    gridX(g, x, H - 24); axisBottom(g, x, H - 24, (v) => loc.format('+~f')(v));
-    g.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H - 24).style('stroke', 'var(--cds-chart-reference)');
-    rows.forEach((r, i) => {
-      const v = c.valor(r), y = i * (bh + gap) + 4, pos = v >= 0, col = c.color(r);
-      g.append('text').attr('x', m.l + 30).attr('y', y + bh / 2).attr('text-anchor', 'end').attr('dominant-baseline', 'middle').text(c.etiqueta(r));
-      g.append('rect').attr('x', x(Math.min(0, v))).attr('y', y).attr('height', bh)
-        .attr('width', Math.max(1, Math.abs(x(v) - x(0)))).attr('rx', 4).style('fill', col)
-        .on('pointermove', (e) => { const [head, lines] = c.tip(r, col); tip.show(e, head, lines); })
-        .on('pointerleave', tip.hide);
-      g.append('text').attr('class', 'ei-val').attr('x', pos ? x(v) + 6 : x(v) - 6).attr('text-anchor', pos ? 'start' : 'end')
-        .attr('y', y + bh / 2).attr('dominant-baseline', 'middle').text(FMT.s2(v));
-    });
-  };
-
   // Una línea por algoritmo (curva de aprendizaje y curva de sondas). ElasticNet va más gruesa.
   const dibujarLineas = (el, rows, c) => {
     const W = Math.max(300, el.clientWidth), H = 280, m = { t: 22, r: 16, b: 40, l: 40 };
@@ -1350,7 +1324,7 @@
 
   // ---------- resumen ----------
   dash.draw('epi-modelos', (el) => {
-    const d = prep(el, ['epi_modelos']); if (!d) return;
+    const d = prep(el, ['epi_tabpfn_modelos']); if (!d) return;
     const rows = d[0].filter((r) => r.cohorte === cohorteActual()).sort((a, b) => a.MAE - b.MAE);
     const W = Math.max(300, el.clientWidth), bh = 22, gap = 14;
     const labelW = d3.max(rows, (r) => textWidth(r.modelo)) + 12;
@@ -1359,7 +1333,8 @@
     const svg = svgFor(el, W, H); const tip = tooltip(el); const g = svg.append('g');
     gridX(g, x, H - 24); axisBottom(g, x, H - 24, (v) => FMT.f1(v));
     rows.forEach((r, i) => {
-      const y = i * (bh + gap) + 4, final = r.modelo === 'ElasticNet', c = final ? COLORS()[0] : MUTED;
+      const y = i * (bh + gap) + 4, final = r.modelo === 'TabPFN v2';
+      const c = final ? COLORS()[0] : r.familia === 'Tabular reciente' ? COLORS()[2] : MUTED;
       g.append('text').attr('x', m.l - 10).attr('y', y + bh / 2).attr('text-anchor', 'end').attr('dominant-baseline', 'middle')
         .attr('class', final ? 'ei-strong' : null).text(r.modelo);
       g.append('rect').attr('x', x(0)).attr('y', y).attr('height', bh).attr('width', Math.max(1, x(r.MAE) - x(0))).attr('rx', 4).style('fill', c)
@@ -1386,17 +1361,35 @@
   });
 
   // ---------- qué mira el modelo ----------
-  dash.draw('epi-coeficientes', (el) => {
-    const d = prep(el, ['epi_coeficientes']); if (!d) return;
-    const rows = d[0].slice().sort((a, b) => a.puesto - b.puesto).slice(0, CONSTANTES.TOP_COEF);
-    const color = (r) => (r.tipo === 'Sexo' ? MUTED : r.coeficiente >= 0 ? COLORS()[1] : COLORS()[0]);
-    barrasDivergentes(el, rows, { valor: (r) => r.coeficiente, etiqueta: (r) => r.variable, color,
-      tip: (r, c) => [`${r.variable} · puesto ${r.puesto}`, [[c, `${FMT.s2(r.coeficiente)} años por desviación estándar`],
-        [null, `Correlación con la edad (train): ${loc.format('+.2f')(r.rho_con_edad)}`]]] });
+  // Aporte medio |SHAP| de TabPFN (barras) y del ElasticNet anterior con la misma referencia (anillos)
+  dash.draw('epi-importancia', (el) => {
+    const d = prep(el, ['epi_tabpfn_importancia']); if (!d) return;
+    const rows = d[0].slice().sort((a, b) => a.puesto - b.puesto).slice(0, CONSTANTES.TOP_IMP_EPI);
+    const color = (r) => (r.tipo === 'Sexo' ? MUTED : r.mas_metilacion_suma ? COLORS()[1] : COLORS()[0]);
+    const W = Math.max(300, el.clientWidth), bh = 16, gap = 10;
+    const labelW = d3.max(rows, (r) => textWidth(r.variable)) + 12;
+    const H = rows.length * (bh + gap) + 28, m = { l: labelW, r: 56 };
+    const x = d3.scaleLinear([0, d3.max(rows, (r) => Math.max(r.media_abs, r.media_abs_elasticnet)) * 1.05], [m.l, W - m.r]);
+    const svg = svgFor(el, W, H); const tip = tooltip(el); const g = svg.append('g');
+    gridX(g, x, H - 24); axisBottom(g, x, H - 24, (v) => FMT.f1(v));
+    rows.forEach((r, i) => {
+      const y = i * (bh + gap) + 4, c = color(r);
+      const detalle = (e) => tip.show(e, `${r.variable} · puesto ${r.puesto}`, [[c, `TabPFN v2: ${FMT.f2(r.media_abs)} años de aporte medio`],
+        [null, r.tipo === 'Sexo' ? 'Variable sexo' : r.mas_metilacion_suma ? 'Más metilación suma años' : 'Más metilación resta años'],
+        [null, `ElasticNet: ${FMT.f2(r.media_abs_elasticnet)} años (puesto ${r.puesto_elasticnet})`]]);
+      g.append('text').attr('x', m.l - 10).attr('y', y + bh / 2).attr('text-anchor', 'end').attr('dominant-baseline', 'middle').text(r.variable);
+      g.append('rect').attr('x', x(0)).attr('y', y).attr('height', bh).attr('width', Math.max(1, x(r.media_abs) - x(0))).attr('rx', 4).style('fill', c)
+        .on('pointermove', detalle).on('pointerleave', tip.hide);
+      g.append('circle').attr('cx', x(r.media_abs_elasticnet)).attr('cy', y + bh / 2).attr('r', 5)
+        .style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.75)
+        .on('pointermove', detalle).on('pointerleave', tip.hide);
+      g.append('text').attr('class', 'ei-val').attr('x', Math.max(x(r.media_abs), x(r.media_abs_elasticnet) + 5) + 6).attr('y', y + bh / 2)
+        .attr('dominant-baseline', 'middle').text(FMT.f2(r.media_abs));
+    });
   });
 
   dash.draw('sel-sonda', (sel) => {
-    const d = dash.data('epi_sondas_edad');
+    const d = dash.data('epi_tabpfn_sondas_edad');
     const vars = d.status === 'ok' ? [...new Set(d.data.map((r) => r.variable))] : [];
     sel.replaceChildren(...vars.map((v) => new Option(v, v)));
     const p = dash.params().episonda;
@@ -1405,7 +1398,7 @@
   });
 
   dash.draw('epi-sonda-edad', (el) => {
-    const d = prep(el, ['epi_sondas_edad']); if (!d) return;
+    const d = prep(el, ['epi_tabpfn_sondas_edad']); if (!d) return;
     const vars = [...new Set(d[0].map((r) => r.variable))];
     const v = vars.includes(dash.params().episonda) ? dash.params().episonda : vars[0];
     const rows = d[0].filter((r) => r.variable === v);
@@ -1459,93 +1452,24 @@
   });
 
   // ---------- paciente ----------
-  // Cascada exacta: la base más el aporte de cada variable, en orden de efecto (el dibujo es cascada(), más arriba).
+  // Cascada SHAP: la base más el aporte de cada variable, en orden de efecto (el dibujo es cascada(), más arriba).
   dash.draw('epi-cascada', (el) => {
-    const d = prep(el, ['epi_aportes', 'epi_pacientes_test']); if (!d) return;
-    const p = pacienteActual('epi_pacientes_test'); if (!p) return;
+    const d = prep(el, ['epi_tabpfn_aportes', 'epi_tabpfn_pacientes']); if (!d) return;
+    const p = pacienteActual('epi_tabpfn_pacientes'); if (!p) return;
     const propias = d[0].filter((r) => r.id === p.id);
     const filas = propias.filter((r) => r.tipo !== 'Resto').sort((a, b) => Math.abs(b.aporte_anos) - Math.abs(a.aporte_anos))
       .concat(propias.filter((r) => r.tipo === 'Resto'));
     cascada(el, p, p.base, filas, (r) => (r.beta != null ? [[null, `Metilación del paciente (beta): ${FMT.f3(r.beta)}`]] : []));
   });
 
-  // ---------- simulador "qué pasaría si" (aporte = coeficiente × (valor − media) / escala) ----------
-  EI.sim = EI.sim || {}; // valores que movió el lector: { idPaciente: { sonda: beta } }
-  const SIM_IDS = ['epi_aportes', 'epi_pacientes_test', 'epi_coeficientes'];
-  const simEstado = () => {
-    const ds = SIM_IDS.map((id) => datos(id));
-    if (ds.some((x) => x.status !== 'ok')) return null;
-    const p = pacienteActual('epi_pacientes_test'); if (!p) return null;
-    const coef = new Map(ds[2].data.map((r) => [r.variable, r]));
-    const movidos = EI.sim[p.id] || {};
-    const filas = ds[0].data.filter((r) => r.id === p.id && r.tipo === 'Sonda' && coef.has(r.variable))
-      .sort((a, b) => Math.abs(b.aporte_anos) - Math.abs(a.aporte_anos)).slice(0, CONSTANTES.SIM_SONDAS)
-      .map((r) => {
-        const c = coef.get(r.variable), nuevo = movidos[r.variable] ?? r.beta;
-        const efecto = (v) => c.coeficiente * (v - r.beta) / c.escala; // cambio en años al pasar de su valor a v
-        return { r, c, nuevo, delta: efecto(nuevo), lo: Math.min(c.p01, r.beta), hi: Math.max(c.p99, r.beta), efecto };
-      });
-    filas.forEach((f) => { if (Math.abs(f.delta) < 0.005) f.delta = 0; }); // evita mostrar "−0,00"
-    const cambio = d3.sum(filas, (f) => f.delta);
-    return { p, filas, cambio, edad: p.edad_predicha + cambio };
-  };
-  dash.draw('sim-edad', (el) => { const s = simEstado(); el.textContent = s ? FMT.f1(s.edad) : '—'; });
-  dash.draw('sim-cambio', (el) => { const s = simEstado(); el.textContent = s ? FMT.s1(s.cambio) : '—'; });
-  dash.draw('epi-simulador', (el) => {
-    const d = prep(el, SIM_IDS); if (!d) return;
-    const s = simEstado(); if (!s) return;
-    // Regla de edades: la escala cubre todo lo que se puede alcanzar con los deslizadores
-    const W = Math.max(300, el.clientWidth), H = 58, m = { l: 14, r: 14 };
-    const alcance = [d3.sum(s.filas, (f) => Math.min(f.efecto(f.lo), f.efecto(f.hi))), d3.sum(s.filas, (f) => Math.max(f.efecto(f.lo), f.efecto(f.hi)))];
-    const x = d3.scaleLinear(d3.extent([s.p.edad_real, s.p.edad_predicha + alcance[0], s.p.edad_predicha + alcance[1]]), [m.l, W - m.r]).nice();
-    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).style('overflow', 'visible');
-    const eje = svg.append('g').attr('transform', `translate(0,${H - 20})`).call(d3.axisBottom(x).ticks(6).tickSize(0).tickPadding(8).tickFormat(loc.format('d')));
-    eje.attr('font-size', null).attr('font-family', null).selectAll('text').style('fill', 'var(--color-fg-muted)').style('font-size', '12px');
-    eje.select('.domain').style('stroke', 'var(--cds-chart-axis)');
-    if (s.p.edad_real != null) svg.append('line').attr('x1', x(s.p.edad_real)).attr('x2', x(s.p.edad_real)).attr('y1', 6).attr('y2', H - 20)
-      .style('stroke', 'var(--color-fg-muted)').style('stroke-dasharray', '5 3');
-    svg.append('circle').attr('cx', x(s.p.edad_predicha)).attr('cy', 22).attr('r', 6).style('fill', MUTED);
-    const punto = svg.append('circle').attr('cx', x(s.edad)).attr('cy', 22).attr('r', 6).style('fill', COLORS()[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
-    const textos = [];
-    s.filas.forEach((f) => {
-      const fila = document.createElement('div'); fila.className = 'ei-sim-fila';
-      const nombre = document.createElement('span'); nombre.className = 'ei-sim-nombre'; nombre.textContent = f.r.variable;
-      const rango = document.createElement('input');
-      Object.assign(rango, { type: 'range', min: String(f.lo), max: String(f.hi), step: '0.001', value: String(f.nuevo) });
-      rango.setAttribute('aria-label', `Metilación de ${f.r.variable}`);
-      const valor = document.createElement('span'); valor.className = 'ei-sim-valor';
-      textos.push([f.r.variable, valor]);
-      rango.addEventListener('input', () => {
-        EI.sim[s.p.id] = { ...(EI.sim[s.p.id] || {}), [f.r.variable]: Number(rango.value) };
-        const nuevo = simEstado(); if (!nuevo) return;
-        punto.style('cx', `${x(nuevo.edad)}px`); // por estilo, para que el punto se deslice
-        pintar(nuevo);
-        dash.draw('sim-edad'); dash.draw('sim-cambio');
-        document.querySelectorAll('[data-draw="sim-edad"], [data-draw="sim-cambio"]').forEach((e) => {
-          e.classList.remove('ei-bump'); void e.offsetWidth; e.classList.add('ei-bump');
-        });
-      });
-      fila.append(nombre, rango, valor); el.append(fila);
-    });
-    const pintar = (st) => st.filas.forEach((f) => {
-      const span = textos.find(([v]) => v === f.r.variable)?.[1]; if (!span) return;
-      const b = document.createElement('b'); b.textContent = `${FMT.s2(f.delta)} años`;
-      span.replaceChildren(`beta ${FMT.f3(f.nuevo)} (era ${FMT.f3(f.r.beta)}) · `, b);
-    });
-    pintar(s);
-  });
-  document.querySelectorAll('[data-sim-reset]').forEach((b) => b.addEventListener('click', () => {
-    EI.sim = {};
-    ['epi-simulador', 'sim-edad', 'sim-cambio'].forEach((n) => dash.draw(n));
-  }));
-
-  // ---------- simulador "qué pasaría si" del modelo inmunológico (v2.4) ----------
+  // ---------- simulador "qué pasaría si" de los dos relojes (inmunológico desde la v2.4, epigenético desde la v3.7) ----------
   // TabPFN tarda segundos por predicción, así que no calcula en vivo: las curvas se precalcularon con el
-  // modelo real (dashboard/exportar_simulador_inmune.py), moviendo un biomarcador a la vez, y aquí se
-  // interpola en cada curva. Solo se mueve un biomarcador a la vez: sumar los cambios de varios no sirve
-  // con TabPFN (se alejaba en promedio 8,2 años del cálculo exacto; ver simulador_aditividad.csv).
-  EI.simInm = EI.simInm || {}; // el biomarcador que movió el lector: { idPaciente: { biomarcador: valor } }
-  const INM_SIM_IDS = ['simulador_inmune', 'pacientes_test'];
+  // modelo real moviendo una variable a la vez (inmunológico: dashboard/exportar_simulador_inmune.py;
+  // epigenético: explicabilidad/shap_epigenetico_pagina.py), y aquí se interpola en cada curva. Solo se
+  // mueve una variable a la vez: sumar los cambios de varias no sirve con TabPFN (en el inmunológico se
+  // alejaba en promedio 8,2 años del cálculo exacto; ver simulador_aditividad.csv).
+  EI.simInm = EI.simInm || {}; // la variable que movió el lector: { idPaciente: { variable: valor } }
+  EI.simEpi = EI.simEpi || {};
   const fmtValor = loc.format(',.3~f');
   // Cambio en años para un valor: interpolación lineal entre los puntos calculados (ordenados por valor)
   const interpolar = (pts, v) => {
@@ -1556,80 +1480,96 @@
     }
     return pts[pts.length - 1].delta;
   };
-  const simInmEstado = () => {
-    const ds = INM_SIM_IDS.map((id) => datos(id));
-    if (ds.some((x) => x.status !== 'ok')) return null;
-    const p = pacienteActual('pacientes_test'); if (!p) return null;
-    const movidos = EI.simInm[p.id] || {};
-    const filas = d3.groups(ds[0].data.filter((r) => r.id === p.id), (r) => r.variable).map(([variable, g]) => {
-      const pts = g.slice().sort((a, b) => a.valor - b.valor);
-      const original = g[0].valor_paciente, nuevo = movidos[variable] ?? original;
-      return { variable, tipo: g[0].tipo, orden: g[0].orden, pts, original, nuevo, lo: pts[0].valor, hi: pts[pts.length - 1].valor,
-        delta: interpolar(pts, nuevo), efecto: (v) => interpolar(pts, v) };
-    }).sort((a, b) => a.orden - b.orden);
-    filas.forEach((f) => { if (Math.abs(f.delta) < 0.005) f.delta = 0; }); // evita mostrar "−0,00"
-    const cambio = d3.sum(filas, (f) => f.delta);
-    return { p, filas, cambio, edad: p.edad_predicha + cambio };
-  };
-  dash.draw('inm-sim-edad', (el) => { const s = simInmEstado(); el.textContent = s && s.filas.length ? FMT.f1(s.edad) : '—'; });
-  dash.draw('inm-sim-cambio', (el) => { const s = simInmEstado(); el.textContent = s && s.filas.length ? FMT.s1(s.cambio) : '—'; });
-  dash.draw('inm-simulador', (el) => {
-    const d = prep(el, INM_SIM_IDS); if (!d) return;
-    const s = simInmEstado(); if (!s) return;
-    if (!s.filas.length) {
-      const p = document.createElement('p'); p.className = 'ei-fail';
-      p.append('Este paciente no tiene curvas del simulador.');
-      el.append(p); return;
-    }
-    // Regla de edades: cubre todo lo que se puede alcanzar con los deslizadores
-    const W = Math.max(300, el.clientWidth), H = 58, m = { l: 14, r: 14 };
-    // Un biomarcador a la vez: el alcance es el extremo más lejano de cualquiera de las curvas
-    const extremos = s.filas.map((f) => d3.extent(f.pts, (q) => q.delta));
-    const alcance = [Math.min(0, d3.min(extremos, (e) => e[0])), Math.max(0, d3.max(extremos, (e) => e[1]))];
-    const x = d3.scaleLinear(d3.extent([s.p.edad_real, s.p.edad_predicha + alcance[0], s.p.edad_predicha + alcance[1]]), [m.l, W - m.r]).nice();
-    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).style('overflow', 'visible');
-    const eje = svg.append('g').attr('transform', `translate(0,${H - 20})`).call(d3.axisBottom(x).ticks(6).tickSize(0).tickPadding(8).tickFormat(loc.format('d')));
-    eje.attr('font-size', null).attr('font-family', null).selectAll('text').style('fill', 'var(--color-fg-muted)').style('font-size', '12px');
-    eje.select('.domain').style('stroke', 'var(--cds-chart-axis)');
-    if (s.p.edad_real != null) svg.append('line').attr('x1', x(s.p.edad_real)).attr('x2', x(s.p.edad_real)).attr('y1', 6).attr('y2', H - 20)
-      .style('stroke', 'var(--color-fg-muted)').style('stroke-dasharray', '5 3');
-    svg.append('circle').attr('cx', x(s.p.edad_predicha)).attr('cy', 22).attr('r', 6).style('fill', MUTED);
-    const punto = svg.append('circle').attr('cx', x(s.edad)).attr('cy', 22).attr('r', 6).style('fill', COLORS()[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
-    const textos = [], rangos = [];
-    s.filas.forEach((f) => {
-      const fila = document.createElement('div'); fila.className = 'ei-sim-fila';
-      // Si el nombre no cabe, que se corte después de un guion bajo y no en medio de una palabra
-      const nombre = document.createElement('span'); nombre.className = 'ei-sim-nombre ei-sim-nombre-largo'; nombre.textContent = f.variable.replaceAll('_', '_​');
-      const rango = document.createElement('input');
-      Object.assign(rango, { type: 'range', min: String(f.lo), max: String(f.hi), step: String((f.hi - f.lo) / 400 || 0.001), value: String(f.nuevo) });
-      rango.setAttribute('aria-label', `Valor de ${f.variable}`);
-      const valor = document.createElement('span'); valor.className = 'ei-sim-valor';
-      textos.push([f.variable, valor]); rangos.push([f, rango]);
-      rango.addEventListener('input', () => {
-        // Un biomarcador a la vez: los demás deslizadores vuelven al valor del paciente
-        EI.simInm[s.p.id] = { [f.variable]: Number(rango.value) };
-        rangos.forEach(([otra, r]) => { if (r !== rango) r.value = String(otra.original); });
-        const nuevo = simInmEstado(); if (!nuevo) return;
-        punto.style('cx', `${x(nuevo.edad)}px`); // por estilo, para que el punto se deslice
-        pintar(nuevo);
-        dash.draw('inm-sim-edad'); dash.draw('inm-sim-cambio');
-        document.querySelectorAll('[data-draw="inm-sim-edad"], [data-draw="inm-sim-cambio"]').forEach((e) => {
-          e.classList.remove('ei-bump'); void e.offsetWidth; e.classList.add('ei-bump');
+  // c: { clave (en EI), ids: [curvas, pacientes], dibujo, edad, cambio, reset (atributo del botón),
+  //      nombre(v), claseNombre, aria(v), texto(f) (lo que va antes del cambio en años), sinCurvas }
+  const simuladorCurvas = (c) => {
+    const estado = () => {
+      const ds = c.ids.map((id) => datos(id));
+      if (ds.some((x) => x.status !== 'ok')) return null;
+      const p = pacienteActual(c.ids[1]); if (!p) return null;
+      const movidos = EI[c.clave][p.id] || {};
+      const filas = d3.groups(ds[0].data.filter((r) => r.id === p.id), (r) => r.variable).map(([variable, g]) => {
+        const pts = g.slice().sort((a, b) => a.valor - b.valor);
+        const original = g[0].valor_paciente, nuevo = movidos[variable] ?? original;
+        return { variable, tipo: g[0].tipo, orden: g[0].orden, pts, original, nuevo, lo: pts[0].valor, hi: pts[pts.length - 1].valor,
+          delta: interpolar(pts, nuevo), efecto: (v) => interpolar(pts, v) };
+      }).sort((a, b) => a.orden - b.orden);
+      filas.forEach((f) => { if (Math.abs(f.delta) < 0.005) f.delta = 0; }); // evita mostrar "−0,00"
+      const cambio = d3.sum(filas, (f) => f.delta);
+      return { p, filas, cambio, edad: p.edad_predicha + cambio };
+    };
+    dash.draw(c.edad, (el) => { const s = estado(); el.textContent = s && s.filas.length ? FMT.f1(s.edad) : '—'; });
+    dash.draw(c.cambio, (el) => { const s = estado(); el.textContent = s && s.filas.length ? FMT.s1(s.cambio) : '—'; });
+    dash.draw(c.dibujo, (el) => {
+      const d = prep(el, c.ids); if (!d) return;
+      const s = estado(); if (!s) return;
+      if (!s.filas.length) {
+        const p = document.createElement('p'); p.className = 'ei-fail';
+        p.append(c.sinCurvas);
+        el.append(p); return;
+      }
+      // Regla de edades: cubre todo lo que se puede alcanzar con los deslizadores
+      const W = Math.max(300, el.clientWidth), H = 58, m = { l: 14, r: 14 };
+      // Una variable a la vez: el alcance es el extremo más lejano de cualquiera de las curvas
+      const extremos = s.filas.map((f) => d3.extent(f.pts, (q) => q.delta));
+      const alcance = [Math.min(0, d3.min(extremos, (e) => e[0])), Math.max(0, d3.max(extremos, (e) => e[1]))];
+      const x = d3.scaleLinear(d3.extent([s.p.edad_real, s.p.edad_predicha + alcance[0], s.p.edad_predicha + alcance[1]]), [m.l, W - m.r]).nice();
+      const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).style('overflow', 'visible');
+      const eje = svg.append('g').attr('transform', `translate(0,${H - 20})`).call(d3.axisBottom(x).ticks(6).tickSize(0).tickPadding(8).tickFormat(loc.format('d')));
+      eje.attr('font-size', null).attr('font-family', null).selectAll('text').style('fill', 'var(--color-fg-muted)').style('font-size', '12px');
+      eje.select('.domain').style('stroke', 'var(--cds-chart-axis)');
+      if (s.p.edad_real != null) svg.append('line').attr('x1', x(s.p.edad_real)).attr('x2', x(s.p.edad_real)).attr('y1', 6).attr('y2', H - 20)
+        .style('stroke', 'var(--color-fg-muted)').style('stroke-dasharray', '5 3');
+      svg.append('circle').attr('cx', x(s.p.edad_predicha)).attr('cy', 22).attr('r', 6).style('fill', MUTED);
+      const punto = svg.append('circle').attr('cx', x(s.edad)).attr('cy', 22).attr('r', 6).style('fill', COLORS()[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+      const textos = [], rangos = [];
+      s.filas.forEach((f) => {
+        const fila = document.createElement('div'); fila.className = 'ei-sim-fila';
+        const nombre = document.createElement('span'); nombre.className = c.claseNombre; nombre.textContent = c.nombre(f.variable);
+        const rango = document.createElement('input');
+        Object.assign(rango, { type: 'range', min: String(f.lo), max: String(f.hi), step: String((f.hi - f.lo) / 400 || 0.001), value: String(f.nuevo) });
+        rango.setAttribute('aria-label', c.aria(f.variable));
+        const valor = document.createElement('span'); valor.className = 'ei-sim-valor';
+        textos.push([f.variable, valor]); rangos.push([f, rango]);
+        rango.addEventListener('input', () => {
+          // Una variable a la vez: los demás deslizadores vuelven al valor del paciente
+          EI[c.clave][s.p.id] = { [f.variable]: Number(rango.value) };
+          rangos.forEach(([otra, r]) => { if (r !== rango) r.value = String(otra.original); });
+          const nuevo = estado(); if (!nuevo) return;
+          punto.style('cx', `${x(nuevo.edad)}px`); // por estilo, para que el punto se deslice
+          pintar(nuevo);
+          dash.draw(c.edad); dash.draw(c.cambio);
+          document.querySelectorAll(`[data-draw="${c.edad}"], [data-draw="${c.cambio}"]`).forEach((e) => {
+            e.classList.remove('ei-bump'); void e.offsetWidth; e.classList.add('ei-bump');
+          });
         });
+        fila.append(nombre, rango, valor); el.append(fila);
       });
-      fila.append(nombre, rango, valor); el.append(fila);
+      const pintar = (st) => st.filas.forEach((f) => {
+        const span = textos.find(([v]) => v === f.variable)?.[1]; if (!span) return;
+        const b = document.createElement('b'); b.textContent = `${FMT.s2(f.delta)} años`;
+        span.replaceChildren(c.texto(f), b);
+      });
+      pintar(s);
     });
-    const pintar = (st) => st.filas.forEach((f) => {
-      const span = textos.find(([v]) => v === f.variable)?.[1]; if (!span) return;
-      const b = document.createElement('b'); b.textContent = `${FMT.s2(f.delta)} años`;
-      span.replaceChildren(`valor ${fmtValor(f.nuevo)} (era ${fmtValor(f.original)}) · `, b);
-    });
-    pintar(s);
+    document.querySelectorAll(`[${c.reset}]`).forEach((b) => b.addEventListener('click', () => {
+      EI[c.clave] = {};
+      [c.dibujo, c.edad, c.cambio].forEach((n) => dash.draw(n));
+    }));
+  };
+  simuladorCurvas({
+    clave: 'simInm', ids: ['simulador_inmune', 'pacientes_test'], dibujo: 'inm-simulador', edad: 'inm-sim-edad', cambio: 'inm-sim-cambio',
+    reset: 'data-inm-sim-reset', claseNombre: 'ei-sim-nombre ei-sim-nombre-largo',
+    // Si el nombre no cabe, que se corte después de un guion bajo y no en medio de una palabra
+    nombre: (v) => v.replaceAll('_', '_​'), aria: (v) => `Valor de ${v}`,
+    texto: (f) => `valor ${fmtValor(f.nuevo)} (era ${fmtValor(f.original)}) · `, sinCurvas: 'Este paciente no tiene curvas del simulador.',
   });
-  document.querySelectorAll('[data-inm-sim-reset]').forEach((b) => b.addEventListener('click', () => {
-    EI.simInm = {};
-    ['inm-simulador', 'inm-sim-edad', 'inm-sim-cambio'].forEach((n) => dash.draw(n));
-  }));
+  simuladorCurvas({
+    clave: 'simEpi', ids: ['epi_tabpfn_simulador', 'epi_tabpfn_pacientes'], dibujo: 'epi-simulador', edad: 'sim-edad', cambio: 'sim-cambio',
+    reset: 'data-sim-reset', claseNombre: 'ei-sim-nombre', nombre: (v) => v, aria: (v) => `Metilación de ${v}`,
+    texto: (f) => `beta ${FMT.f3(f.nuevo)} (era ${FMT.f3(f.original)}) · `,
+    sinCurvas: 'Las curvas del simulador de este paciente todavía no están calculadas.',
+  });
 
   // ---------- agregar un paciente (v1.4) ----------
   // Solo fuera de Claude: la página web define window.EI_API (el servidor Python que calcula la edad).
@@ -1638,8 +1578,9 @@
   const API = window.EI_API;
   const CORTE_VIDEO = 9; // segundos del video que se usan (al final tiene un error)
   const SUBIR = {
-    inmuno: { ruta: 'inmunologico', pacientes: 'pacientes_test', aportes: 'shap_inmune', simulacion: 'simulador_inmune', param: 'paciente' },
-    epi: { ruta: 'epigenetico', pacientes: 'epi_pacientes_test', aportes: 'epi_aportes', param: 'epipaciente' },
+    // limite: milisegundos antes de dar el cálculo por perdido (el epigenético tarda minutos por paciente)
+    inmuno: { ruta: 'inmunologico', pacientes: 'pacientes_test', aportes: 'shap_inmune', simulacion: 'simulador_inmune', param: 'paciente', limite: 240000 },
+    epi: { ruta: 'epigenetico', pacientes: 'epi_tabpfn_pacientes', aportes: 'epi_tabpfn_aportes', simulacion: 'epi_tabpfn_simulador', param: 'epipaciente', limite: 1200000 },
   };
   EI.subida = EI.subida || { inmuno: { fase: 'normal' }, epi: { fase: 'normal' } };
   const parte = (attr, m) => document.querySelector(`[${attr}="${m}"]`);
@@ -1771,7 +1712,7 @@
     ponerFase(m, 'calculando', { error: null, agregados: null, avisos: [], etapa: null, progreso: 0 });
     dash.draw('carga-etapa');
     const anim = iniciarCarga(m);
-    const ctrl = new AbortController(), reloj = setTimeout(() => ctrl.abort(), 240000);
+    const ctrl = new AbortController(), reloj = setTimeout(() => ctrl.abort(), cfg.limite);
     try {
       const res = await calcularConProgreso(m, `${API}/${cfg.ruta}`, texto, ctrl.signal, anim);
       // La barra llega al 100 % y se ve un instante antes de mostrar los resultados
@@ -1782,7 +1723,7 @@
       EI.subidos[cfg.pacientes] = res.pacientes.concat((EI.subidos[cfg.pacientes] || []).filter((p) => !ids.has(p.id)));
       EI.subidos[cfg.aportes] = res.aportes.concat((EI.subidos[cfg.aportes] || []).filter((a) => !ids.has(a.id)));
       if (cfg.simulacion) EI.subidos[cfg.simulacion] = (res.simulacion || []).concat((EI.subidos[cfg.simulacion] || []).filter((a) => !ids.has(a.id)));
-      ids.forEach((id) => { delete EI.sim[id]; delete EI.simInm[id]; });
+      ids.forEach((id) => { delete EI.simEpi[id]; delete EI.simInm[id]; });
       ponerFase(m, 'normal', { agregados: res.pacientes.map((p) => p.id), avisos: res.avisos || [], segundos: res.segundos });
       dash.setParams({ [cfg.param]: res.pacientes[0].id });
       EI.reanimar?.(EI.tab);
@@ -1818,12 +1759,12 @@
     });
   }
 
-  // ---------- SHAP global (aporte = coeficiente × valor estandarizado, exacto en un modelo lineal) ----------
+  // ---------- SHAP global del reloj epigenético (permutaciones; ver explicabilidad/shap_epigenetico_pagina.py) ----------
   dash.calc('epi_shap_resumen', {
-    inputs: ['epi_importancia'], title: 'Concentración del aporte',
+    inputs: ['epi_tabpfn_importancia'], title: 'Concentración del aporte',
     description: 'Parte del aporte total que explican las 20 primeras variables, y cuántas hacen falta para el 50 % y el 80 %.',
-    fn: (epi_importancia) => {
-      const v = epi_importancia.map((r) => r.media_abs).sort((a, b) => b - a);
+    fn: (epi_tabpfn_importancia) => {
+      const v = epi_tabpfn_importancia.map((r) => r.media_abs).sort((a, b) => b - a);
       const total = d3.sum(v);
       let acc = 0;
       const cum = v.map((x) => (acc += x) / total);
@@ -1831,13 +1772,13 @@
     },
   });
   dash.calc('epi_por_edad', {
-    inputs: ['epi_shap', 'epi_pacientes_test'], title: 'Aporte medio por grupo de edad',
+    inputs: ['epi_tabpfn_shap', 'epi_tabpfn_pacientes'], title: 'Aporte medio por grupo de edad',
     description: 'Aporte medio (años) de cada sonda principal en los pacientes de test de cada grupo de edad real.',
-    fn: (epi_shap, epi_pacientes_test) => {
+    fn: (epi_tabpfn_shap, epi_tabpfn_pacientes) => {
       const cortes = [30, 45, 60, 75];
       const nombres = ['Menos de 30', '30 a 44', '45 a 59', '60 a 74', '75 o más'];
-      const grupo = new Map(epi_pacientes_test.map((p) => [p.id, d3.bisectRight(cortes, p.edad_real)]));
-      return d3.rollups(epi_shap, (g) => ({ media: d3.mean(g, (r) => r.aporte_anos), n: g.length }), (r) => r.variable, (r) => grupo.get(r.id))
+      const grupo = new Map(epi_tabpfn_pacientes.map((p) => [p.id, d3.bisectRight(cortes, p.edad_real)]));
+      return d3.rollups(epi_tabpfn_shap, (g) => ({ media: d3.mean(g, (r) => r.aporte_anos), n: g.length }), (r) => r.variable, (r) => grupo.get(r.id))
         .flatMap(([variable, gs]) => gs.map(([k, s]) => ({ clave: `${variable}|${k}`, variable, orden: k, grupo: nombres[k], media: s.media, n: s.n })));
     },
   });
@@ -1849,7 +1790,7 @@
   };
 
   dash.draw('epi-acumulado', (el) => {
-    const d = prep(el, ['epi_importancia']); if (!d) return;
+    const d = prep(el, ['epi_tabpfn_importancia']); if (!d) return;
     const v = d[0].map((r) => r.media_abs).sort((a, b) => b - a);
     const total = d3.sum(v);
     let acc = 0;
@@ -1884,7 +1825,7 @@
   });
 
   dash.draw('epi-imp-cohorte', (el) => {
-    const d = prep(el, ['epi_importancia']); if (!d) return;
+    const d = prep(el, ['epi_tabpfn_importancia']); if (!d) return;
     const rows = d[0].slice().sort((a, b) => a.puesto - b.puesto).slice(0, CONSTANTES.TOP_SHAP);
     const W = Math.max(300, el.clientWidth), rowH = 22;
     const labelW = d3.max(rows, (r) => textWidth(r.variable)) + 12;
@@ -1951,7 +1892,7 @@
   };
 
   dash.draw('epi-enjambre', (el) => {
-    const d = prep(el, ['epi_shap']); if (!d) return;
+    const d = prep(el, ['epi_tabpfn_shap']); if (!d) return;
     const tono = colorZ(el);
     enjambre(el, d[0], [...new Set(d[0].map((r) => r.variable))], {
       color: (r) => tono(r.z),
