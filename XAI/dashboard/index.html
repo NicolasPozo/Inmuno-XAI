@@ -638,15 +638,15 @@
       <div class="ei-grid">
         <div class="ei-card" id="card-epi-aprendizaje">
           <h2>¿Hacen falta más pacientes?</h2>
-          <p class="ei-note">MAE de validación (años) al entrenar con una parte creciente del train. Si la curva se aplana, sumar pacientes ayuda poco. La línea punteada es el error de ElasticNet en los mismos pacientes con que se entrenó. Esta curva y la de sondas se hicieron con los algoritmos clásicos, antes de pasar a TabPFN, que tarda unos 4 minutos por ajuste.</p>
+          <p class="ei-note">MAE de validación (años) al entrenar con una parte creciente del train. Si la curva se aplana, sumar pacientes ayuda poco. La línea punteada es el error de ElasticNet en los mismos pacientes con que se entrenó. Esta curva se hizo con los algoritmos clásicos, antes de pasar a TabPFN, que tarda unos 4 minutos por ajuste.</p>
           <div class="ei-legend" data-draw="epi-leyenda-modelos" data-source="epi_curva_aprendizaje"></div>
           <div class="ei-chart dash-skeleton" data-draw="epi-aprendizaje" data-source="epi_curva_aprendizaje" id="chart-epi-aprendizaje"></div>
         </div>
         <div class="ei-card" id="card-epi-sondas-k">
           <h2>¿Hacen falta más sondas?</h2>
-          <p class="ei-note">MAE en validación cruzada (años) según el número de sondas, elegidas entre las 470.043 del array por su correlación con la edad. Se eligieron <span data-draw="constante" data-nombre="K_ELEGIDO">—</span>: con 1.000 el error baja menos que la variación entre folds.</p>
-          <div class="ei-legend" data-draw="epi-leyenda-modelos" data-source="epi_curva_sondas"></div>
-          <div class="ei-chart dash-skeleton" data-draw="epi-curva-sondas" data-source="epi_curva_sondas" id="chart-epi-sondas-k"></div>
+          <p class="ei-note">MAE en validación cruzada (años) según el número de sondas, elegidas entre las 470.043 del array por su correlación con la edad. Se eligieron <span data-draw="constante" data-nombre="K_ELEGIDO">—</span>: con 1.000, el error de TabPFN v2 baja de 2,75 a 2,73 años, menos que la variación entre folds. TabPFN v2 y RealMLP se midieron en 8 de los 15 tamaños, porque cada ajuste de TabPFN tarda más de un minuto. El error de RealMLP cambia hasta 0,2 años al repetirlo.</p>
+          <div class="ei-legend" data-draw="epi-leyenda-modelos" data-source="epi_tabpfn_curva_sondas"></div>
+          <div class="ei-chart dash-skeleton" data-draw="epi-curva-sondas" data-source="epi_tabpfn_curva_sondas" id="chart-epi-sondas-k"></div>
         </div>
       </div>
     </section>
@@ -782,7 +782,8 @@
   const NOMBRE = { 'Célula': 'Célula', 'Citoquina': 'Citoquina', 'Sexo': 'Sexo', Female: 'Mujer', Male: 'Hombre' };
   // Modelo epigenético: colores de cohorte y de cada algoritmo comparado
   const COHORTE_COLOR = (c) => (c === 'Hannum' ? COLORS()[2] : COLORS()[3]);
-  const ALGORITMOS = ['ElasticNet', 'SVR (RBF)', 'LightGBM', 'XGBoost', 'Random Forest'];
+  // Mismo orden que ALGORITMOS_INM: cada algoritmo tiene el mismo color en los dos relojes (RealMLP solo está en este)
+  const ALGORITMOS = ['TabPFN v2', 'ElasticNet', 'SVR (RBF)', 'LightGBM', 'XGBoost', 'RealMLP'];
   const ALG_COLOR = (m) => (ALGORITMOS.includes(m) ? COLORS()[ALGORITMOS.indexOf(m)] : MUTED);
   // Modelo inmunológico: TabPFN (final) en el primer color y los clásicos después
   const ALGORITMOS_INM = ['TabPFN v2', 'ElasticNet', 'SVR (RBF)', 'LightGBM', 'XGBoost', 'Random Forest'];
@@ -1348,9 +1349,9 @@
     const d = dash.data(el.dataset.source);
     el.replaceChildren();
     if (d.status !== 'ok') return;
-    [...new Set(d.data.map((r) => r.modelo))].forEach((mo) => {
+    ALGORITMOS.filter((mo) => d.data.some((r) => r.modelo === mo)).forEach((mo) => {
       const s = document.createElement('span'); const i = document.createElement('i');
-      i.className = 'ei-sw'; i.style.background = ALG_COLOR(mo); s.append(i, mo); el.append(s);
+      i.className = 'ei-sw'; i.style.background = ALG_COLOR(mo); s.append(i, mo === 'TabPFN v2' ? `${mo} (final)` : mo); el.append(s);
     });
   });
 
@@ -1419,8 +1420,8 @@
   });
 
   dash.draw('epi-curva-sondas', (el) => {
-    const d = prep(el, ['epi_curva_sondas']); if (!d) return;
-    dibujarLineas(el, d[0], { x: (r) => r.k, y: (r) => r.MAE_CV, log: true, ref: K_ELEGIDO, refLabel: `${FMT.d(K_ELEGIDO)} (elegido)`,
+    const d = prep(el, ['epi_tabpfn_curva_sondas']); if (!d) return;
+    dibujarLineas(el, d[0], { x: (r) => r.k, y: (r) => r.MAE_CV, log: true, ref: K_ELEGIDO, refLabel: `${FMT.d(K_ELEGIDO)} (elegido)`, final: 'TabPFN v2',
       titX: 'Número de sondas (escala logarítmica)', fmtX: (v) => `${FMT.d(v)} sondas`, nomY: 'Validación cruzada' });
   });
 

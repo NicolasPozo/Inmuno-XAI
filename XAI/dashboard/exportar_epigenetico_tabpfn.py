@@ -11,6 +11,8 @@
 #   resultados/explicabilidad/simulador_epigenetico_pagina.csv  (curvas «qué pasaría si»)
 #   Modelo 1/experimentos/modelos_pesados/resultados/            (métricas de TabPFN y RealMLP)
 #   resultados/modelo_epigenetico/comparacion_5_modelos*.csv     (los cinco algoritmos clásicos)
+#   resultados/modelo_epigenetico/curva_sondas.csv               (error según el número de sondas, clásicos)
+#   Modelo 1/experimentos/curvas_modelos_pesados/resultados/     (lo mismo con TabPFN y RealMLP)
 #   Modelo 1/modelos/elasticnet_reloj_epigenetico.joblib          (el modelo anterior, como referencia)
 #
 # Escribe dashboard/datos/epi_tabpfn_*.json. Los archivos epi_*.json del ElasticNet no se
@@ -33,6 +35,7 @@ M1 = os.path.join(os.path.dirname(XAI), "Modelo 1")
 RES = os.path.join(XAI, "resultados", "explicabilidad")
 CLASICOS = os.path.join(XAI, "resultados", "modelo_epigenetico")
 PESADOS = os.path.join(M1, "experimentos", "modelos_pesados", "resultados")
+CURVAS = os.path.join(M1, "experimentos", "curvas_modelos_pesados", "resultados")
 SALIDA = os.path.join(XAI, "dashboard", "datos")
 sys.path.insert(0, os.path.join(M1, "src"))
 os.chdir(M1)
@@ -107,6 +110,13 @@ recientes = mt[mt["modelo"].isin(RECIENTES)].rename(columns={"test": "cohorte", 
 mod = pd.concat([clasicos.assign(familia="Clásico"), recientes.assign(familia="Tabular reciente")], ignore_index=True)
 mod.insert(0, "clave", mod["cohorte"] + "|" + mod["modelo"])
 guardar("epi_tabpfn_modelos", mod.round(3))
+
+# Error en validación cruzada según el número de sondas: los cuatro clásicos del pipeline (15 valores
+# de k) más RealMLP y TabPFN (8 valores, mismos folds y ranking por fold). Solo validación cruzada.
+cs = pd.concat([pd.read_csv(os.path.join(CLASICOS, "curva_sondas.csv"))[["k", "Modelo", "MAE_CV", "MAE_CV_SE"]],
+                pd.read_csv(os.path.join(CURVAS, "curva_sondas_pesados.csv"))], ignore_index=True)
+cs.insert(0, "clave", cs["Modelo"] + "|" + cs["k"].astype(str))
+guardar("epi_tabpfn_curva_sondas", cs.rename(columns={"Modelo": "modelo"}).round(4))
 
 # ------------------------------------------------------------------------------
 # 3. Pacientes explicados y cascada (las 15 variables con más efecto, el resto sumado)
