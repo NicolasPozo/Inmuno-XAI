@@ -1,6 +1,6 @@
 # ==============================================================================
 # FUENTES DE UNA SOLA MODALIDAD (PLAN B: DOS MODELOS + FUSIÓN)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Genera (en Datasets/) los archivos que usan el modelo final (pareados.csv) y
 # los experimentos de dos ramas (experimentos/04_dos_ramas y 05_modelo_dos_ramas):

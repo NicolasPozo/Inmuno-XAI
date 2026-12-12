@@ -1,4 +1,4 @@
-# Immuno-XAI
+# Inmuno-XAI
 
 **Dos relojes de edad biológica explicables, a partir de la sangre.** Proyecto de título.
 
@@ -25,7 +25,7 @@ Del reloj inmunológico también se reporta la validación cruzada agrupada 5×5
 
 ```
 ├── Modelo 1/   Reloj epigenético: extracción de GEO, análisis exploratorio, selección de sondas,
-│               comparación de algoritmos (5 clásicos, TabM y RealMLP) y TabPFN v2 final
+│               comparación de algoritmos (5 clásicos y RealMLP) y TabPFN v2 final
 ├── Modelo 2/   Reloj inmunológico: preparación del 10K, 12 etapas de experimentos,
 │               comparación de 7 modelos, TabPFN final y explicabilidad
 ├── XAI/        Integración: explicabilidad (SHAP y LIME), página web y servidor

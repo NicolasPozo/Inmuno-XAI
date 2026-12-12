@@ -1,6 +1,6 @@
 # ==============================================================================
 # PASO 05: COMPARACIÓN DE MODELOS CON LA MISMA EVALUACIÓN
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Entrena varios modelos con los mismos pacientes y las mismas particiones, y
 # los evalúa igual que al modelo final (paso 06). Así se ve, en una sola tabla,

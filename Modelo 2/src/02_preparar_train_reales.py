@@ -1,6 +1,6 @@
 # ==============================================================================
 # TRAIN SOLO CON PACIENTES REALES (SIN RUIDO NI MIXUP)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # - Toma de df_train_aumentado_k45.csv solo las filas "original".
 # - Agrega el ID de paciente (subject_accession) para poder agrupar la

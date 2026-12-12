@@ -1,6 +1,6 @@
 # ==============================================================================
 # EXPLICABILIDAD DEL MODELO FINAL (TabPFN un modelo, 45 biomarcadores + sexo)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # 1. Importancia por permutación (test de 119): cuánto sube el MAE si se
 #    desordena una variable entre pacientes (5 repeticiones).

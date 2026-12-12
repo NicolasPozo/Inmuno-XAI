@@ -1,6 +1,6 @@
 # ==============================================================================
 # ARMONIZACIÓN DE SOUND LIFE (ALLEN INSTITUTE) A LAS VARIABLES DEL MODELO
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Fuente (acceso abierto): Allen Institute for Immunology, "Dynamics of Immune
 # Health and Age" (Gong et al., Nature 2025). Cohorte Sound Life (Seattle):

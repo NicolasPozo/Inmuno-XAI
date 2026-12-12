@@ -1,6 +1,6 @@
 # ==============================================================================
 # FUSIÓN EXPLORATORIA · PASO 1: error del reloj inmunológico SOLO con train
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Para pesar los dos relojes en la fusión hace falta saber cuánto se equivoca
 # cada uno sin mirar el conjunto de prueba. El reloj epigenético ya tiene su

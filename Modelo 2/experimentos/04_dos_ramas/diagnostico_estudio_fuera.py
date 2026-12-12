@@ -1,6 +1,6 @@
 # ==============================================================================
 # DIAGNÓSTICO: ¿FUNCIONA EL MODELO EN UN ESTUDIO QUE NO VIO?
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Validación "dejando un estudio fuera": se entrena con todos los estudios menos
 # uno y se evalúa en el estudio excluido (simula aplicar el modelo a otro

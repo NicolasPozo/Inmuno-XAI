@@ -1,4 +1,4 @@
-# Documentación del modelo de edad inmunológica – Immuno-XAI (Modelo 2)
+# Documentación del modelo de edad inmunológica – Inmuno-XAI (Modelo 2)
 
 Este documento explica qué modelo quedó como definitivo, por qué se entrenó así, qué se probó antes, y qué resultados llevaron a cada decisión. Cada cifra sale de un archivo de resultados de esta carpeta; la ruta se indica en cada tabla.
 
@@ -245,7 +245,7 @@ Fusión: edad = −15,21 + 0,75·células + 0,54·citoquinas. Detalle en `experi
 **Por qué no un LLM:** los modelos de lenguaje están hechos para texto. Con una tabla de números y pocos cientos de pacientes no aportan y suelen rendir peor que los modelos especializados. Lo equivalente para tablas son los **modelos fundacionales tabulares**:
 
 - **TabPFN v2:** transformer pre-entrenado con millones de tablas sintéticas. No se "entrena" en el sentido clásico: recibe los pacientes de train como contexto y predice los nuevos en una sola pasada. Está diseñado para tablas pequeñas (hasta ~10.000 filas).
-- **TabM** y **RealMLP:** redes neuronales modernas para tablas (librería `pytabkit`).
+- **RealMLP:** red neuronal moderna para tablas (librería `pytabkit`).
 
 Se probaron en cada rama del modelo de dos ramas (validación cruzada 3×5, mismas particiones para todos):
 
@@ -253,16 +253,14 @@ Se probaron en cada rama del modelo de dos ramas (validación cruzada 3×5, mism
 |---|---|---|---|---|
 | Células | Actual (ensamble) | 10,22 | 0,690 | 10,91 |
 | Células | **TabPFN v2** | **9,48** | **0,727** | **9,49** |
-| Células | TabM | 10,41 | 0,676 | 10,83 |
 | Células | RealMLP | 10,73 | 0,639 | 10,50 |
 | Citoquinas | Actual (LightGBM) | 10,31 | 0,663 | 9,62 |
 | Citoquinas | **TabPFN v2** | **7,80** | **0,767** | **7,31** |
-| Citoquinas | TabM | 13,27 | 0,469 | 12,41 |
 | Citoquinas | RealMLP | 12,29 | 0,493 | 11,69 |
 
 Mejor fusión: TabPFN + TabPFN, con MAE CV 7,16 y test 7,27 (frente a 8,23 / 8,69 del modelo anterior en las mismas particiones). La mejora en test fue de 1,43 años (IC95 0,58 a 2,29). *Fuente: `experimentos/06_tabpfn/resultados/modelos_pesados/` (script `modelos_pesados.py`)*
 
-**Conclusión:** TabPFN gana con claridad. TabM y RealMLP no, porque con ~380 pacientes las redes neuronales no tienen datos suficientes.
+**Conclusión:** TabPFN gana con claridad. RealMLP no, posiblemente porque con ~380 pacientes una red neuronal entrenada desde cero tiene pocos datos.
 
 ### Etapa 10 – TabPFN como un solo modelo (como al inicio)
 

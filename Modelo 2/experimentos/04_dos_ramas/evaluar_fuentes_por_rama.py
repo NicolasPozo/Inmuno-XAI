@@ -1,6 +1,6 @@
 # ==============================================================================
 # ¿QUÉ FUENTES MEJORAN CADA RAMA? (PLAN B)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Para cada rama (células / citoquinas) se mide el error de la rama sola:
 #   - sin fuentes extra (solo los pacientes pareados)

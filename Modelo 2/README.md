@@ -55,7 +55,7 @@ Modelo 2/
 │   ├── 03_banco_pruebas/          Etapa 5: ideas para bajar el error, Sound Life
 │   ├── 04_dos_ramas/              Etapas 6-7: dos modelos (células / citoquinas) + fusión, firma del estudio
 │   ├── 05_modelo_dos_ramas/       Etapa 8: el modelo final anterior (dos ramas) y la prueba con ImmPort
-│   ├── 06_tabpfn/                 Etapas 9-11: TabPFN, TabM y RealMLP; TabPFN como un solo modelo
+│   ├── 06_tabpfn/                 Etapas 9-11: TabPFN y RealMLP; TabPFN como un solo modelo
 │   └── 07_numero_variables/       Etapa 12: cuántas variables necesita cada modelo (se mantienen las 45)
 └── _respaldo_original/            Copia de los scripts antes de reorganizar (incluye Entrenamiento_original.py)
 ```

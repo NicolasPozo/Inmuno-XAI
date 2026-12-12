@@ -1,6 +1,6 @@
 # ==============================================================================
 # ANÁLISIS DEL PLAN B: MODELOS POR RAMA Y "¿QUÉ PASA CON MÁS DATOS?"
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Parte A - Cada modelo candidato en cada rama (solo pacientes pareados):
 #           ElasticNet, SVR, Random Forest, LightGBM, XGBoost (los 5 originales),

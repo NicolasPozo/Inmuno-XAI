@@ -1,9 +1,8 @@
 # ==============================================================================
-# MODELOS PESADOS EN EL PLAN B: TabPFN v2, TabM y RealMLP
-# Proyecto: Immuno-XAI - UTEM
+# MODELOS PESADOS EN EL PLAN B: TabPFN v2 y RealMLP
+# Proyecto: Inmuno-XAI - UTEM
 #
 # TabPFN v2 : transformer pre-entrenado para tablas pequeñas (modelo fundacional)
-# TabM      : ensamble eficiente de redes neuronales para tablas (pytabkit)
 # RealMLP   : red neuronal con preprocesamiento y defaults afinados (pytabkit)
 # Se comparan, en cada rama, contra los modelos del modelo final:
 #   células = ensamble de 4 (afinado) | citoquinas = LightGBM (afinado)
@@ -62,7 +61,7 @@ log("Datos y modelos actuales cargados.")
 # ------------------------------------------------------------------------------
 from tabpfn import TabPFNRegressor
 from tabpfn.constants import ModelVersion
-from pytabkit import RealMLP_TD_Regressor, TabM_D_Regressor
+from pytabkit import RealMLP_TD_Regressor
 
 def log1p_positivo(Z):
     return np.log1p(np.clip(Z, 0, None))
@@ -76,7 +75,6 @@ def con_prepro(m):
 CANDIDATOS = {
     "Actual": None,  # ensamble (células) / LightGBM (citoquinas)
     "TabPFN v2": lambda: tabpfn(),
-    "TabM": lambda: con_prepro(TabM_D_Regressor(device="cpu", random_state=0, verbosity=0)),
     "RealMLP": lambda: con_prepro(RealMLP_TD_Regressor(device="cpu", random_state=0, verbosity=0)),
 }
 
@@ -138,7 +136,7 @@ for rama in ["células", "citoquinas"]:
     for nombre in CANDIDATOS:
         ramas_pred[f"{rama}|{nombre}"] = PRED[f"{rama}|{nombre}"]
     ramas_pred[f"{rama}|Actual + TabPFN v2"] = combinar([f"{rama}|Actual", f"{rama}|TabPFN v2"])
-    ramas_pred[f"{rama}|Actual + TabPFN v2 + TabM + RealMLP"] = combinar([f"{rama}|{n}" for n in CANDIDATOS])
+    ramas_pred[f"{rama}|Actual + TabPFN v2 + RealMLP"] = combinar([f"{rama}|{n}" for n in CANDIDATOS])
 for clave, d in ramas_pred.items():
     rama, nombre = clave.split("|")
     cv = [met(y, d["oof"][r]) for r in range(REPETICIONES)]

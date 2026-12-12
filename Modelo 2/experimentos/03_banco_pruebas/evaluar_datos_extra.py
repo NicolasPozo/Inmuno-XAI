@@ -1,6 +1,6 @@
 # ==============================================================================
 # ¿AYUDA SOUND LIFE (ALLEN INSTITUTE) A PREDECIR LA EDAD EN TUS PACIENTES?
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Misma evaluación rigurosa que evaluacion_final.py (CV agrupada 5x5 sobre los
 # 473 pacientes del 10K), comparando cada receta:

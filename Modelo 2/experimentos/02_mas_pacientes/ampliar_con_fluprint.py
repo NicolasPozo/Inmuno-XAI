@@ -1,6 +1,6 @@
 # ==============================================================================
 # AMPLIACIÓN DEL TRAIN CON DONANTES NUEVOS DE FLUPRINT
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Fuente: FluPRINT (Tomic et al. 2019, Scientific Data), Stanford HIMC.
 #   Zenodo 3213899 - raw_data_for_import.zip (licencia CC-BY 4.0)

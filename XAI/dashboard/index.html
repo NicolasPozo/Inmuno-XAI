@@ -332,7 +332,7 @@
       <circle class="r-onda" cx="160" cy="160" r="6"/>
       <circle class="r-centro" cx="160" cy="160" r="6"/>
     </svg>
-    <span class="ei-eyebrow"><span class="ei-pulso" aria-hidden="true"></span>Immuno-XAI · Edad biológica explicable</span>
+    <span class="ei-eyebrow"><span class="ei-pulso" aria-hidden="true"></span>Inmuno-XAI · Edad biológica explicable</span>
     <h1><span class="ei-w" style="--i:0">La</span> <span class="ei-w" style="--i:1">edad</span> <span class="ei-w" style="--i:2">del</span> <span class="ei-w" style="--i:3">cuerpo,</span> <span class="ei-w" style="--i:4">contada</span> <span class="ei-w" style="--i:5">por</span> <span class="ei-acc"><span class="ei-w" style="--i:6">dos</span> <span class="ei-w" style="--i:7">relojes</span></span><span class="ei-w" style="--i:8">.</span></h1>
     <p class="ei-lead">Dos modelos estiman la edad de una persona con datos distintos. Se entrenaron con personas distintas y funcionan por separado, así que cada uno tiene sus propias secciones.</p>
     <div class="ei-models" role="group" aria-label="Modelo">
@@ -630,23 +630,23 @@
         </div>
       </div>
       <div class="ei-card" id="card-epi-modelos">
-        <h2>Ocho algoritmos en el mismo test</h2>
-        <p class="ei-note">MAE en años en los pacientes de test de la cohorte elegida; menor es mejor. Cinco algoritmos clásicos y tres modelos tabulares recientes, con los mismos pacientes de train, las mismas 500 sondas y el mismo test. TabPFN v2 y TabM empatan (2,85 y 2,84 años en las dos cohortes juntas) y bajan el error del ElasticNet en unos 0,29 años; TabPFN v2 es el modelo final, el mismo algoritmo del reloj inmunológico.</p>
-        <div class="ei-legend"><span><i class="ei-sw" data-sw="0"></i>TabPFN v2 (final)</span><span><i class="ei-sw" data-sw="2"></i>Otros modelos tabulares recientes</span><span><i class="ei-sw" data-sw="muted"></i>Algoritmos clásicos</span></div>
+        <h2>Siete algoritmos en el mismo test</h2>
+        <p class="ei-note">MAE en años en los pacientes de test de la cohorte elegida; menor es mejor. Cinco algoritmos clásicos y dos modelos tabulares recientes, con los mismos pacientes de train, las mismas 500 sondas y el mismo test. TabPFN v2 tiene un error de 2,85 años en las dos cohortes juntas, unos 0,29 años menos que el ElasticNet; es el modelo final, el mismo algoritmo del reloj inmunológico.</p>
+        <div class="ei-legend"><span><i class="ei-sw" data-sw="0"></i>TabPFN v2 (final)</span><span><i class="ei-sw" data-sw="2"></i>Otro modelo tabular reciente</span><span><i class="ei-sw" data-sw="muted"></i>Algoritmos clásicos</span></div>
         <div class="ei-chart dash-skeleton" data-draw="epi-modelos" data-source="epi_tabpfn_modelos" id="chart-epi-modelos"></div>
       </div>
       <div class="ei-grid">
         <div class="ei-card" id="card-epi-aprendizaje">
           <h2>¿Hacen falta más pacientes?</h2>
-          <p class="ei-note">MAE de validación (años) al entrenar con una parte creciente del train. Si la curva se aplana, sumar pacientes ayuda poco. La línea punteada es el error de ElasticNet en los mismos pacientes con que se entrenó. Esta curva y la de sondas se hicieron con los algoritmos clásicos, antes de pasar a TabPFN, que tarda unos 4 minutos por ajuste.</p>
+          <p class="ei-note">MAE de validación (años) al entrenar con una parte creciente del train. Si la curva se aplana, sumar pacientes ayuda poco. La línea punteada es el error de ElasticNet en los mismos pacientes con que se entrenó. Esta curva se hizo con los algoritmos clásicos, antes de pasar a TabPFN, que tarda unos 4 minutos por ajuste.</p>
           <div class="ei-legend" data-draw="epi-leyenda-modelos" data-source="epi_curva_aprendizaje"></div>
           <div class="ei-chart dash-skeleton" data-draw="epi-aprendizaje" data-source="epi_curva_aprendizaje" id="chart-epi-aprendizaje"></div>
         </div>
         <div class="ei-card" id="card-epi-sondas-k">
           <h2>¿Hacen falta más sondas?</h2>
-          <p class="ei-note">MAE en validación cruzada (años) según el número de sondas, elegidas entre las 470.043 del array por su correlación con la edad. Se eligieron <span data-draw="constante" data-nombre="K_ELEGIDO">—</span>: con 1.000 el error baja menos que la variación entre folds.</p>
-          <div class="ei-legend" data-draw="epi-leyenda-modelos" data-source="epi_curva_sondas"></div>
-          <div class="ei-chart dash-skeleton" data-draw="epi-curva-sondas" data-source="epi_curva_sondas" id="chart-epi-sondas-k"></div>
+          <p class="ei-note">MAE en validación cruzada (años) según el número de sondas, elegidas entre las 470.043 del array por su correlación con la edad. Se eligieron <span data-draw="constante" data-nombre="K_ELEGIDO">—</span>: con 1.000, el error de TabPFN v2 baja de 2,75 a 2,73 años, menos que la variación entre folds. TabPFN v2 y RealMLP se midieron en 8 de los 15 tamaños, porque cada ajuste de TabPFN tarda más de un minuto. El error de RealMLP cambia hasta 0,2 años al repetirlo.</p>
+          <div class="ei-legend" data-draw="epi-leyenda-modelos" data-source="epi_tabpfn_curva_sondas"></div>
+          <div class="ei-chart dash-skeleton" data-draw="epi-curva-sondas" data-source="epi_tabpfn_curva_sondas" id="chart-epi-sondas-k"></div>
         </div>
       </div>
     </section>
@@ -782,7 +782,8 @@
   const NOMBRE = { 'Célula': 'Célula', 'Citoquina': 'Citoquina', 'Sexo': 'Sexo', Female: 'Mujer', Male: 'Hombre' };
   // Modelo epigenético: colores de cohorte y de cada algoritmo comparado
   const COHORTE_COLOR = (c) => (c === 'Hannum' ? COLORS()[2] : COLORS()[3]);
-  const ALGORITMOS = ['ElasticNet', 'SVR (RBF)', 'LightGBM', 'XGBoost', 'Random Forest'];
+  // Mismo orden que ALGORITMOS_INM: cada algoritmo tiene el mismo color en los dos relojes (RealMLP solo está en este)
+  const ALGORITMOS = ['TabPFN v2', 'ElasticNet', 'SVR (RBF)', 'LightGBM', 'XGBoost', 'RealMLP'];
   const ALG_COLOR = (m) => (ALGORITMOS.includes(m) ? COLORS()[ALGORITMOS.indexOf(m)] : MUTED);
   // Modelo inmunológico: TabPFN (final) en el primer color y los clásicos después
   const ALGORITMOS_INM = ['TabPFN v2', 'ElasticNet', 'SVR (RBF)', 'LightGBM', 'XGBoost', 'Random Forest'];
@@ -1348,9 +1349,9 @@
     const d = dash.data(el.dataset.source);
     el.replaceChildren();
     if (d.status !== 'ok') return;
-    [...new Set(d.data.map((r) => r.modelo))].forEach((mo) => {
+    ALGORITMOS.filter((mo) => d.data.some((r) => r.modelo === mo)).forEach((mo) => {
       const s = document.createElement('span'); const i = document.createElement('i');
-      i.className = 'ei-sw'; i.style.background = ALG_COLOR(mo); s.append(i, mo); el.append(s);
+      i.className = 'ei-sw'; i.style.background = ALG_COLOR(mo); s.append(i, mo === 'TabPFN v2' ? `${mo} (final)` : mo); el.append(s);
     });
   });
 
@@ -1419,8 +1420,8 @@
   });
 
   dash.draw('epi-curva-sondas', (el) => {
-    const d = prep(el, ['epi_curva_sondas']); if (!d) return;
-    dibujarLineas(el, d[0], { x: (r) => r.k, y: (r) => r.MAE_CV, log: true, ref: K_ELEGIDO, refLabel: `${FMT.d(K_ELEGIDO)} (elegido)`,
+    const d = prep(el, ['epi_tabpfn_curva_sondas']); if (!d) return;
+    dibujarLineas(el, d[0], { x: (r) => r.k, y: (r) => r.MAE_CV, log: true, ref: K_ELEGIDO, refLabel: `${FMT.d(K_ELEGIDO)} (elegido)`, final: 'TabPFN v2',
       titX: 'Número de sondas (escala logarítmica)', fmtX: (v) => `${FMT.d(v)} sondas`, nomY: 'Validación cruzada' });
   });
 

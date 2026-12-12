@@ -1,6 +1,6 @@
 # ==============================================================================
-# SCRIPT: 3.py - MODELADO (IMMUNO-XAI - SIN ENSAMBLE)
-# Proyecto: Immuno-XAI - UTEM (Células y Proteínas / CyTOF & ELISA)
+# SCRIPT: 3.py - MODELADO (INMUNO-XAI - SIN ENSAMBLE)
+# Proyecto: Inmuno-XAI - UTEM (Células y Proteínas / CyTOF & ELISA)
 # Autores: Constanza Olivos Fernández & Nicolás Pozo Villagrán
 #
 # Usa directamente los datasets ya filtrados con los 45 biomarcadores

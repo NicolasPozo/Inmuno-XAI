@@ -1,5 +1,5 @@
 # ==============================================================================
-# SERVIDOR DE LA PÁGINA IMMUNO-XAI (fuera de Claude)
+# SERVIDOR DE LA PÁGINA INMUNO-XAI (fuera de Claude)
 #
 #   python -X utf8 web/servidor.py          -> http://127.0.0.1:8000
 #
@@ -141,7 +141,7 @@ def archivo_de(ruta: str):
 
 
 class Manejador(BaseHTTPRequestHandler):
-    server_version = "ImmunoXAI/1.0"
+    server_version = "InmunoXAI/1.0"
 
     def log_message(self, fmt, *args):
         sys.stdout.write(f"{self.log_date_time_string()}  {fmt % args}\n")

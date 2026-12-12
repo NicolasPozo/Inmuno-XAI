@@ -1,6 +1,6 @@
 # ==============================================================================
 # CURVA DE APRENDIZAJE - LightGBM
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # ¿Más pacientes reducirían el error? Se entrena LightGBM con el 25%, 50%,
 # 75% y 100% de los pacientes reales de train, regenerando su aumento

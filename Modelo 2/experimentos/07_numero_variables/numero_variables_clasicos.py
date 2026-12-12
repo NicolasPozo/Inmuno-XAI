@@ -1,6 +1,6 @@
 # ==============================================================================
 # ¿CUÁNTAS VARIABLES NECESITA CADA MODELO? (etapa 12, modelos clásicos)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Repite la prueba de numero_variables.py (que se hizo solo con TabPFN) con los
 # cinco modelos clásicos del paso 05: ElasticNet, SVR (RBF), Random Forest,

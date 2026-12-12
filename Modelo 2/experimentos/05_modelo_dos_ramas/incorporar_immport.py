@@ -1,6 +1,6 @@
 # ==============================================================================
 # FUENTES NUEVAS DESDE IMMPORT (estudios de Stanford no incluidos en el 10K)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Lee los archivos *_Tab.zip descomprimidos en datos_immport/extraido/ y genera:
 #   fuentes_immport/citoquinas_immport.csv  (Luminex en suero, día 0)

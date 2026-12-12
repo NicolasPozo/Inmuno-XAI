@@ -1,4 +1,4 @@
-# Modelo final – Immuno-XAI (Modelo 2)
+# Modelo final – Inmuno-XAI (Modelo 2)
 
 > **Reemplazado.** Este era el modelo final anterior. El definitivo es **TabPFN v2 como un solo modelo** (MAE test 6,52; estudios no vistos 13,5). Ver `DOCUMENTACION_MODELO_FINAL.md` en la carpeta principal y `resultados/modelo_final/`.
 

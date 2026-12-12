@@ -1,6 +1,6 @@
 # ==============================================================================
 # FUENTES EXTERNAS POR RAMA (PLAN B)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Rama citoquinas:
 #   fuentes_citoquinas/fluprint_luminex.csv  FluPRINT (Stanford HIMC), Luminex basal

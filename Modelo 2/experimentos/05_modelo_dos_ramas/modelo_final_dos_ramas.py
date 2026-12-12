@@ -1,6 +1,6 @@
 # ==============================================================================
 # MODELO FINAL: DOS RAMAS (CÉLULAS / CITOQUINAS) + FUSIÓN - SOLO 10K IMMUNOMES
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Datos (todo del 10K Immunomes):
 #   - 473 pacientes con células Y citoquinas (train 354 / test 119)

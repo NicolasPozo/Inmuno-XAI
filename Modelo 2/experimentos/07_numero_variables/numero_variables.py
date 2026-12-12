@@ -1,6 +1,6 @@
 # ==============================================================================
 # ¿CUÁNTAS VARIABLES NECESITA TabPFN? (etapa 12)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Las 45 variables del modelo final vienen de los archivos k45, seleccionadas al
 # inicio del proyecto con otros modelos y con datos aumentados. Aquí se revisa

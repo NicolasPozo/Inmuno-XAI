@@ -1,6 +1,6 @@
 # ==============================================================================
 # AMPLIACIÓN DEL TRAIN CON PACIENTES NUEVOS DEL 10K IMMUNOMES
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Fuente: github.com/buttelab/10kimmunomes_v2 (data_raw)
 #   - cytof_pbmc_normalized.csv    (células, CyTOF)

@@ -1,6 +1,6 @@
 # ==============================================================================
 # MODELO FINAL: TabPFN v2, UN SOLO MODELO (células + citoquinas juntas)
-# Proyecto: Immuno-XAI - UTEM
+# Proyecto: Inmuno-XAI - UTEM
 #
 # Datos  : Stanford 10K Immunomes (datos normalizados), 473 pacientes con células
 #          y citoquinas. Train = 354 pacientes reales (sin ruido ni mixup),
