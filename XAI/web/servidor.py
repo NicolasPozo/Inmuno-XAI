@@ -8,6 +8,7 @@
 #   POST /api/inmunologico   cuerpo: el CSV   -> pacientes + aportes SHAP + simulador (TabPFN)
 #   POST /api/epigenetico    cuerpo: el CSV   -> pacientes + aportes SHAP + simulador (TabPFN, desde la v3.7)
 #   (con ?progreso=1 responde línea por línea: el avance del cálculo y al final el resultado)
+#   GET  /healthz                             -> si responde el servidor HTTP
 #   GET  /api/estado                          -> si los modelos están listos
 #
 # Solo usa la librería estándar de Python (más los paquetes de los modelos).
@@ -153,11 +154,16 @@ class Manejador(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(cuerpo)))
         self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(cuerpo)
+        try:
+            self.end_headers()
+            self.wfile.write(cuerpo)
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
 
     def do_GET(self):
         ruta = urlparse(self.path).path
+        if ruta == "/healthz":
+            return self._json(200, {"ok": True})
         if ruta == "/api/estado":
             estado = lambda m: "error" if m.error else ("listo" if m.listo.is_set() else "cargando")
             return self._json(200, {"epigenetico": estado(EPI), "inmunologico": estado(INM)})

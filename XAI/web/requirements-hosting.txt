@@ -1,5 +1,5 @@
-# Paquetes del sitio público. El modelo inmunológico (TabPFN y torch) no se instala
-# aquí: su archivo no está en el repositorio porque guarda datos de pacientes.
+# Dependencias del servidor web en Render.
+# Los artefactos de TabPFN necesarios para predecir se suministran por separado.
 tabpfn==9.2.0
 torch==2.14.1
 scikit-learn==1.9.0
