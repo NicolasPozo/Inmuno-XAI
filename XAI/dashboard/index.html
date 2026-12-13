@@ -451,7 +451,7 @@
 
   <!-- ========================== EXPLICABILIDAD =========================== -->
   <section class="ei-page" id="explicabilidad" data-page="explicabilidad" hidden>
-    <p class="ei-lead">Para saber qué usa el modelo, se desordena una variable entre los pacientes de test y se mide cuánto empeora el error. Si sube mucho, el modelo depende de esa variable.</p>
+    <p class="ei-lead">Para saber qué usa el modelo, se desordena un grupo de variables entre los pacientes de test y se mide cuánto empeora el error. Si sube mucho, el modelo depende de ese grupo.</p>
     <div class="ei-grid">
       <div class="ei-card" id="card-bloques">
         <h2>Células, citoquinas o sexo</h2>
@@ -468,21 +468,8 @@
         <div class="ei-chart dash-skeleton" data-draw="perfil" data-source="perfiles" id="chart-perfil"></div>
       </div>
     </div>
-    <div class="ei-card" id="card-importancia">
-      <h2>Biomarcadores que más usa el modelo</h2>
-      <p class="ei-note">Aumento del MAE (años) al desordenar cada variable; la línea fina es ± una desviación estándar en 5 repeticiones. Se muestran las 15 primeras del tipo elegido.</p>
-      <div class="ei-controls">
-        <div class="ei-seg" role="group" aria-label="Tipo de variable">
-          <button type="button" data-tipo="todas" aria-pressed="true">Todas</button>
-          <button type="button" data-tipo="Célula" aria-pressed="false">Células</button>
-          <button type="button" data-tipo="Citoquina" aria-pressed="false">Citoquinas</button>
-        </div>
-        <div class="ei-legend"><span><i class="ei-sw" data-sw="0"></i>Célula</span><span><i class="ei-sw" data-sw="1"></i>Citoquina</span><span><i class="ei-sw" data-sw="muted"></i>Sexo</span></div>
-      </div>
-      <div class="ei-chart ei-tall dash-skeleton" data-draw="importancia" data-source="importancia" id="chart-importancia"></div>
-    </div>
     <h2 id="inm-shap">Aporte de cada biomarcador en cada paciente (SHAP)</h2>
-    <p class="ei-lead">La permutación dice de qué variables depende el modelo; SHAP dice cuántos años movió cada biomarcador la edad predicha de cada paciente. Se parte de un paciente de referencia, con todos los biomarcadores en la mediana del train (edad predicha: <b data-draw="num" data-source="pacientes_test" data-field="base" data-fmt="f1">—</b> años), y la diferencia con la edad predicha del paciente se reparte entre sus biomarcadores, contando también lo que hacen en conjunto. TabPFN no es lineal, así que los valores se estiman con la librería shap (KernelExplainer, <span data-draw="constante" data-nombre="SHAP_COMBINACIONES">—</span> combinaciones de biomarcadores por paciente): cada valor tiene un error cercano a 0,1 años.</p>
+    <p class="ei-lead">Desordenar un grupo dice cuánto depende el modelo de él; SHAP dice cuántos años movió cada biomarcador la edad predicha de cada paciente. Se parte de un paciente de referencia, con todos los biomarcadores en la mediana del train (edad predicha: <b data-draw="num" data-source="pacientes_test" data-field="base" data-fmt="f1">—</b> años), y la diferencia con la edad predicha del paciente se reparte entre sus biomarcadores, contando también lo que hacen en conjunto. TabPFN no es lineal, así que los valores se estiman con la librería shap (KernelExplainer, <span data-draw="constante" data-nombre="SHAP_COMBINACIONES">—</span> combinaciones de biomarcadores por paciente): cada valor tiene un error cercano a 0,1 años.</p>
     <div class="ei-card" id="card-inm-shap-imp">
       <h2>Biomarcadores con más aporte medio</h2>
       <p class="ei-note">Media del aporte en valor absoluto (años) en los <b data-draw="conteo" data-source="pacientes_test">—</b> pacientes de test: cuánto mueve cada biomarcador la edad predicha de un paciente típico. Se muestran los <span data-draw="constante" data-nombre="TOP_SHAP_INM">—</span> primeros.</p>
@@ -494,6 +481,12 @@
       <p class="ei-note">Cada punto es un paciente de test. A la derecha del cero, el biomarcador lo hace parecer mayor; a la izquierda, menor. El color es su valor en ese biomarcador frente al train, de −2 a +2 desviaciones estándar: así se ve si un valor alto suma o resta años. En gris, los pacientes sin ese dato. Haz clic en un punto para explicar a ese paciente.</p>
       <div class="ei-legend"><span>Valor bajo <i class="ei-grad" data-grad></i> alto</span><span><i class="ei-sw" data-sw="muted"></i>Sin dato</span></div>
       <div class="ei-chart ei-tall dash-skeleton" data-draw="inm-enjambre" data-source="shap_inmune shap_inmune_importancia pacientes_test" id="chart-inm-enjambre"></div>
+    </div>
+    <div class="ei-card" id="card-inm-calor">
+      <h2>Qué biomarcadores empujan la edad en cada grupo de edad</h2>
+      <p class="ei-note">Aporte medio (años) de cada biomarcador según la edad real del paciente de test; arriba, cuántos pacientes hay en cada grupo: con pocos pacientes, el promedio es menos firme. Las células T CD8 vírgenes (Naive_CD8_T_cells) restan años a los jóvenes y los suman a los mayores. Otros biomarcadores empujan siempre hacia el mismo lado, y lo que cambia con la edad es cuánto.</p>
+      <div class="ei-legend"><span><i class="ei-sw" data-sw="1"></i>Suma años</span><span><i class="ei-sw" data-sw="0"></i>Resta años</span></div>
+      <div class="ei-chart ei-tall dash-skeleton" data-draw="inm-calor" data-source="inm_por_edad" id="chart-inm-calor"></div>
     </div>
   </section>
 
@@ -656,8 +649,8 @@
       <p class="ei-lead">TabPFN v2 no es lineal ni tiene coeficientes, así que su explicación se estima con SHAP. Se parte de un paciente de referencia, con las 501 variables en la mediana del train (edad predicha: <b data-draw="num" data-source="epi_tabpfn_pacientes" data-field="base" data-fmt="f1">—</b> años), y la diferencia con la edad predicha de cada paciente se reparte entre sus variables. Con 501 variables, los valores se estiman con permutaciones: en un orden al azar, cada variable pasa del valor de referencia al del paciente, y después de vuelta; su aporte es el promedio de cuánto movió la edad predicha en los dos sentidos. Cada valor tiene un error cercano a 0,02 años y la suma reproduce la edad predicha. Explicar a un paciente toma unos 2 minutos en la GPU, así que los <b data-draw="num" data-source="epi_tabpfn_estado" data-field="explicados" data-fmt="d">—</b> pacientes de test se calcularon de antemano.</p>
       <div class="ei-card" id="card-epi-imp">
         <h2>Sondas con más aporte en el modelo</h2>
-        <p class="ei-note">Aporte medio en valor absoluto (años) de las <span data-draw="constante" data-nombre="TOP_IMP_EPI">—</span> variables principales en los pacientes explicados: cuánto mueve cada una la edad predicha de un paciente típico. El color dice si más metilación suma o resta años. Cada anillo es el aporte de esa sonda en el ElasticNet, el modelo anterior, explicado de forma exacta con la misma referencia y los mismos pacientes. cg16867657 está en el gen ELOVL2, el marcador de edad más replicado en la literatura.</p>
-        <div class="ei-legend"><span><i class="ei-sw" data-sw="1"></i>Más metilación, más edad</span><span><i class="ei-sw" data-sw="0"></i>Más metilación, menos edad</span><span><i class="ei-sw ei-sw-anillo"></i>ElasticNet (modelo anterior)</span></div>
+        <p class="ei-note">Aporte medio en valor absoluto (años) de las <span data-draw="constante" data-nombre="TOP_IMP_EPI">—</span> variables principales en los pacientes explicados: cuánto mueve cada una la edad predicha de un paciente típico. El color dice si más metilación suma o resta años. cg16867657 está en el gen ELOVL2, el marcador de edad más replicado en la literatura.</p>
+        <div class="ei-legend"><span><i class="ei-sw" data-sw="1"></i>Más metilación, más edad</span><span><i class="ei-sw" data-sw="0"></i>Más metilación, menos edad</span></div>
         <div class="ei-chart ei-tall dash-skeleton" data-draw="epi-importancia" data-source="epi_tabpfn_importancia" id="chart-epi-imp"></div>
       </div>
 
@@ -967,7 +960,7 @@
   }
 
   // ---------- filtros de la página (botones segmentados: parámetro -> valor por defecto) ----------
-  const SEG = { tipo: 'todas', epicohorte: 'Combinado', evalinm: 'test' };
+  const SEG = { epicohorte: 'Combinado', evalinm: 'test' };
   Object.keys(SEG).forEach((k) => document.querySelectorAll(`[data-${k}]`)
     .forEach((b) => b.addEventListener('click', () => dash.setParams({ [k]: b.dataset[k] }))));
 
@@ -1120,33 +1113,6 @@
       g.append('rect').attr('x', x(0)).attr('y', y).attr('height', bh).attr('width', Math.max(1, x(r.aumento_MAE) - x(0))).attr('rx', 4).style('fill', col(r.bloque))
         .on('pointermove', (e) => tip.show(e, r.bloque, [[col(r.bloque), `+${FMT.f2(r.aumento_MAE)} años de error (± ${FMT.f2(r.aumento_MAE_sd)})`]])).on('pointerleave', tip.hide);
       g.append('text').attr('class', 'ei-val').attr('x', x(r.aumento_MAE) + 6).attr('y', y + bh / 2).attr('dominant-baseline', 'middle').text(`+${FMT.f2(r.aumento_MAE)}`);
-    });
-  });
-
-  // ---------- importancia ----------
-  dash.draw('importancia', (el) => {
-    const d = prep(el, ['importancia']); if (!d) return;
-    const tipo = dash.params().tipo || 'todas';
-    const rows = d[0].filter((r) => tipo === 'todas' || r.tipo === tipo).sort((a, b) => b.aumento_MAE - a.aumento_MAE).slice(0, 15);
-    const W = Math.max(300, el.clientWidth), bh = 16, gap = 10;
-    const labelW = d3.max(rows, (r) => textWidth(r.variable)) + 12;
-    const H = rows.length * (bh + gap) + 28, m = { l: labelW, r: 56 };
-    const lo = Math.min(0, d3.min(rows, (r) => r.aumento_MAE - r.aumento_MAE_sd));
-    const x = d3.scaleLinear([lo, d3.max(rows, (r) => r.aumento_MAE + r.aumento_MAE_sd) * 1.05], [m.l, W - m.r]);
-    const svg = svgFor(el, W, H); const tip = tooltip(el); const g = svg.append('g');
-    gridX(g, x, H - 24); axisBottom(g, x, H - 24, (v) => FMT.f1(v));
-    g.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H - 24).style('stroke', 'var(--cds-chart-reference)');
-    const col = (t) => (t === 'Célula' ? COLORS()[0] : t === 'Citoquina' ? COLORS()[1] : MUTED);
-    rows.forEach((r, i) => {
-      const y = i * (bh + gap) + 4;
-      g.append('text').attr('x', m.l - 10).attr('y', y + bh / 2).attr('text-anchor', 'end').attr('dominant-baseline', 'middle').text(r.variable);
-      const x0 = x(Math.min(0, r.aumento_MAE)), x1 = x(Math.max(0, r.aumento_MAE));
-      g.append('rect').attr('x', x0).attr('y', y).attr('height', bh).attr('width', Math.max(1, x1 - x0)).attr('rx', 4).style('fill', col(r.tipo))
-        .on('pointermove', (e) => tip.show(e, `${r.variable} · puesto ${r.puesto}`, [[col(r.tipo), `${NOMBRE[r.tipo]}: +${FMT.f2(r.aumento_MAE)} años (± ${FMT.f2(r.aumento_MAE_sd)})`]]))
-        .on('pointerleave', tip.hide);
-      g.append('line').attr('x1', x(r.aumento_MAE - r.aumento_MAE_sd)).attr('x2', x(r.aumento_MAE + r.aumento_MAE_sd))
-        .attr('y1', y + bh / 2).attr('y2', y + bh / 2).style('stroke', 'var(--color-fg)').style('stroke-width', 1);
-      g.append('text').attr('class', 'ei-val').attr('x', x(r.aumento_MAE + r.aumento_MAE_sd) + 6).attr('y', y + bh / 2).attr('dominant-baseline', 'middle').text(FMT.f2(r.aumento_MAE));
     });
   });
 
@@ -1362,7 +1328,7 @@
   });
 
   // ---------- qué mira el modelo ----------
-  // Aporte medio |SHAP| de TabPFN (barras) y del ElasticNet anterior con la misma referencia (anillos)
+  // Aporte medio |SHAP| de TabPFN
   dash.draw('epi-importancia', (el) => {
     const d = prep(el, ['epi_tabpfn_importancia']); if (!d) return;
     const rows = d[0].slice().sort((a, b) => a.puesto - b.puesto).slice(0, CONSTANTES.TOP_IMP_EPI);
@@ -1370,21 +1336,17 @@
     const W = Math.max(300, el.clientWidth), bh = 16, gap = 10;
     const labelW = d3.max(rows, (r) => textWidth(r.variable)) + 12;
     const H = rows.length * (bh + gap) + 28, m = { l: labelW, r: 56 };
-    const x = d3.scaleLinear([0, d3.max(rows, (r) => Math.max(r.media_abs, r.media_abs_elasticnet)) * 1.05], [m.l, W - m.r]);
+    const x = d3.scaleLinear([0, d3.max(rows, (r) => r.media_abs) * 1.05], [m.l, W - m.r]);
     const svg = svgFor(el, W, H); const tip = tooltip(el); const g = svg.append('g');
     gridX(g, x, H - 24); axisBottom(g, x, H - 24, (v) => FMT.f1(v));
     rows.forEach((r, i) => {
       const y = i * (bh + gap) + 4, c = color(r);
       const detalle = (e) => tip.show(e, `${r.variable} · puesto ${r.puesto}`, [[c, `TabPFN v2: ${FMT.f2(r.media_abs)} años de aporte medio`],
-        [null, r.tipo === 'Sexo' ? 'Variable sexo' : r.mas_metilacion_suma ? 'Más metilación suma años' : 'Más metilación resta años'],
-        [null, `ElasticNet: ${FMT.f2(r.media_abs_elasticnet)} años (puesto ${r.puesto_elasticnet})`]]);
+        [null, r.tipo === 'Sexo' ? 'Variable sexo' : r.mas_metilacion_suma ? 'Más metilación suma años' : 'Más metilación resta años']]);
       g.append('text').attr('x', m.l - 10).attr('y', y + bh / 2).attr('text-anchor', 'end').attr('dominant-baseline', 'middle').text(r.variable);
       g.append('rect').attr('x', x(0)).attr('y', y).attr('height', bh).attr('width', Math.max(1, x(r.media_abs) - x(0))).attr('rx', 4).style('fill', c)
         .on('pointermove', detalle).on('pointerleave', tip.hide);
-      g.append('circle').attr('cx', x(r.media_abs_elasticnet)).attr('cy', y + bh / 2).attr('r', 5)
-        .style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.75)
-        .on('pointermove', detalle).on('pointerleave', tip.hide);
-      g.append('text').attr('class', 'ei-val').attr('x', Math.max(x(r.media_abs), x(r.media_abs_elasticnet) + 5) + 6).attr('y', y + bh / 2)
+      g.append('text').attr('class', 'ei-val').attr('x', x(r.media_abs) + 6).attr('y', y + bh / 2)
         .attr('dominant-baseline', 'middle').text(FMT.f2(r.media_abs));
     });
   });
@@ -1772,15 +1734,25 @@
       return [{ top: 20, parte_top: 100 * cum[19], n50: cum.findIndex((c) => c >= 0.5) + 1, n80: cum.findIndex((c) => c >= 0.8) + 1 }];
     },
   });
+  // Aporte medio de cada variable en los pacientes de cada grupo de edad real (lo usan los dos relojes)
+  const aportePorEdad = (shap, pacientes) => {
+    const cortes = [30, 45, 60, 75];
+    const nombres = ['Menos de 30', '30 a 44', '45 a 59', '60 a 74', '75 o más'];
+    const grupo = new Map(pacientes.map((p) => [p.id, d3.bisectRight(cortes, p.edad_real)]));
+    return d3.rollups(shap, (g) => ({ media: d3.mean(g, (r) => r.aporte_anos), n: g.length }), (r) => r.variable, (r) => grupo.get(r.id))
+      .flatMap(([variable, gs]) => gs.map(([k, s]) => ({ clave: `${variable}|${k}`, variable, orden: k, grupo: nombres[k], media: s.media, n: s.n })));
+  };
   dash.calc('epi_por_edad', {
     inputs: ['epi_tabpfn_shap', 'epi_tabpfn_pacientes'], title: 'Aporte medio por grupo de edad',
     description: 'Aporte medio (años) de cada sonda principal en los pacientes de test de cada grupo de edad real.',
-    fn: (epi_tabpfn_shap, epi_tabpfn_pacientes) => {
-      const cortes = [30, 45, 60, 75];
-      const nombres = ['Menos de 30', '30 a 44', '45 a 59', '60 a 74', '75 o más'];
-      const grupo = new Map(epi_tabpfn_pacientes.map((p) => [p.id, d3.bisectRight(cortes, p.edad_real)]));
-      return d3.rollups(epi_tabpfn_shap, (g) => ({ media: d3.mean(g, (r) => r.aporte_anos), n: g.length }), (r) => r.variable, (r) => grupo.get(r.id))
-        .flatMap(([variable, gs]) => gs.map(([k, s]) => ({ clave: `${variable}|${k}`, variable, orden: k, grupo: nombres[k], media: s.media, n: s.n })));
+    fn: (epi_tabpfn_shap, epi_tabpfn_pacientes) => aportePorEdad(epi_tabpfn_shap, epi_tabpfn_pacientes),
+  });
+  dash.calc('inm_por_edad', {
+    inputs: ['shap_inmune', 'shap_inmune_importancia', 'pacientes_test'], title: 'Aporte medio por grupo de edad',
+    description: 'Aporte medio (años) de cada biomarcador principal en los pacientes de test de cada grupo de edad real.',
+    fn: (shap_inmune, shap_inmune_importancia, pacientes_test) => {
+      const puesto = new Map(shap_inmune_importancia.filter((r) => r.puesto <= CONSTANTES.TOP_SHAP_INM).map((r) => [r.variable, r.puesto]));
+      return d3.sort(aportePorEdad(shap_inmune.filter((r) => puesto.has(r.variable)), pacientes_test), (r) => puesto.get(r.variable), (r) => r.orden);
     },
   });
 
@@ -1936,14 +1908,17 @@
     });
   });
 
-  dash.draw('epi-calor', (el) => {
-    const d = prep(el, ['epi_por_edad']); if (!d) return;
+  const mapaPorEdad = (fuente) => (el) => {
+    const d = prep(el, [fuente]); if (!d) return;
     const vars = [...new Set(d[0].map((r) => r.variable))];
     const grupos = d3.sort([...new Map(d[0].map((r) => [r.orden, r])).values()], (r) => r.orden);
     const W = Math.max(300, el.clientWidth), cellH = 22, headH = 36;
-    const labelW = d3.max(vars, (v) => textWidth(v)) + 12;
+    const anchoNombre = d3.max(vars, (v) => textWidth(v)) + 12;
+    // En pantallas angostas con nombres largos, el nombre va sobre su fila para que quepan las columnas
+    const arriba = (W - anchoNombre - 4) / grupos.length < 40;
+    const labelW = arriba ? 0 : anchoNombre, filaH = arriba ? cellH + 18 : cellH;
     const cellW = (W - labelW - 4) / grupos.length;
-    const H = headH + vars.length * cellH + 4;
+    const H = headH + vars.length * filaH + 4;
     const max = d3.max(d[0], (r) => Math.abs(r.media)) || 1;
     const svg = svgFor(el, W, H); const tip = tooltip(el);
     // Encabezados cortos ("<30", "30–44", "75+") cuando las columnas son angostas
@@ -1955,8 +1930,9 @@
       svg.append('text').attr('x', cx).attr('y', 29).attr('text-anchor', 'middle').text(angosto ? `n=${gr.n}` : `n = ${gr.n}`);
     });
     vars.forEach((v, i) => {
-      const y = headH + i * cellH;
-      svg.append('text').attr('x', labelW - 10).attr('y', y + cellH / 2).attr('text-anchor', 'end').attr('dominant-baseline', 'middle').text(v);
+      const y = headH + i * filaH + (filaH - cellH);
+      svg.append('text').attr('x', arriba ? 1 : labelW - 10).attr('y', arriba ? y - 7 : y + cellH / 2).attr('text-anchor', arriba ? 'start' : 'end')
+        .attr('dominant-baseline', 'middle').text(v);
       d[0].filter((r) => r.variable === v).forEach((r) => {
         const c = r.media >= 0 ? COLORS()[1] : COLORS()[0];
         const cx = labelW + r.orden * cellW;
@@ -1968,6 +1944,8 @@
           .attr('dominant-baseline', 'middle').attr('class', 'ei-val').style('pointer-events', 'none').text(FMT.s1(r.media));
       });
     });
-  });
+  };
+  dash.draw('epi-calor', mapaPorEdad('epi_por_edad'));
+  dash.draw('inm-calor', mapaPorEdad('inm_por_edad'));
 })();
 </script>
