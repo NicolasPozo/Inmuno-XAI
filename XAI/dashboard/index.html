@@ -470,11 +470,18 @@
     </div>
     <h2 id="inm-shap">Aporte de cada biomarcador en cada paciente (SHAP)</h2>
     <p class="ei-lead">Desordenar un grupo dice cuánto depende el modelo de él; SHAP dice cuántos años movió cada biomarcador la edad predicha de cada paciente. Se parte de un paciente de referencia, con todos los biomarcadores en la mediana del train (edad predicha: <b data-draw="num" data-source="pacientes_test" data-field="base" data-fmt="f1">—</b> años), y la diferencia con la edad predicha del paciente se reparte entre sus biomarcadores, contando también lo que hacen en conjunto. TabPFN no es lineal, así que los valores se estiman con la librería shap (KernelExplainer, <span data-draw="constante" data-nombre="SHAP_COMBINACIONES">—</span> combinaciones de biomarcadores por paciente): cada valor tiene un error cercano a 0,1 años.</p>
-    <div class="ei-card" id="card-inm-shap-imp">
-      <h2>Biomarcadores con más aporte medio</h2>
-      <p class="ei-note">Media del aporte en valor absoluto (años) en los <b data-draw="conteo" data-source="pacientes_test">—</b> pacientes de test: cuánto mueve cada biomarcador la edad predicha de un paciente típico. Se muestran los <span data-draw="constante" data-nombre="TOP_SHAP_INM">—</span> primeros.</p>
-      <div class="ei-legend"><span><i class="ei-sw" data-sw="0"></i>Célula</span><span><i class="ei-sw" data-sw="1"></i>Citoquina</span><span><i class="ei-sw" data-sw="muted"></i>Sexo</span></div>
-      <div class="ei-chart ei-tall dash-skeleton" data-draw="inm-shap-imp" data-source="shap_inmune_importancia" id="chart-inm-shap-imp"></div>
+    <div class="ei-grid">
+      <div class="ei-card" id="card-inm-shap-imp">
+        <h2>Biomarcadores con más aporte medio</h2>
+        <p class="ei-note">Media del aporte en valor absoluto (años) en los <b data-draw="conteo" data-source="pacientes_test">—</b> pacientes de test: cuánto mueve cada biomarcador la edad predicha de un paciente típico. Se muestran los <span data-draw="constante" data-nombre="TOP_SHAP_INM">—</span> primeros.</p>
+        <div class="ei-legend"><span><i class="ei-sw" data-sw="0"></i>Célula</span><span><i class="ei-sw" data-sw="1"></i>Citoquina</span><span><i class="ei-sw" data-sw="muted"></i>Sexo</span></div>
+        <div class="ei-chart ei-tall dash-skeleton" data-draw="inm-shap-imp" data-source="shap_inmune_importancia" id="chart-inm-shap-imp"></div>
+      </div>
+      <div class="ei-card" id="card-inm-acumulado">
+        <h2>¿Cuántos biomarcadores hacen el trabajo?</h2>
+        <p class="ei-note">Parte del aporte total (suma de los aportes medios en valor absoluto) que explican las <b data-draw="conteo" data-source="shap_inmune_importancia">—</b> variables del modelo, ordenadas de mayor a menor aporte. Las <b data-draw="num" data-source="inm_shap_resumen" data-field="top" data-fmt="d">—</b> primeras explican el <b data-draw="num" data-source="inm_shap_resumen" data-field="parte_top" data-fmt="f1">—</b> %; hacen falta <b data-draw="num" data-source="inm_shap_resumen" data-field="n50" data-fmt="d">—</b> para la mitad y <b data-draw="num" data-source="inm_shap_resumen" data-field="n80" data-fmt="d">—</b> para el 80 %.</p>
+        <div class="ei-chart dash-skeleton" data-draw="inm-acumulado" data-source="shap_inmune_importancia" id="chart-inm-acumulado"></div>
+      </div>
     </div>
     <div class="ei-card" id="card-inm-enjambre">
       <h2>Un punto por paciente: enjambre SHAP</h2>
@@ -1723,16 +1730,23 @@
   }
 
   // ---------- SHAP global del reloj epigenético (permutaciones; ver explicabilidad/shap_epigenetico_pagina.py) ----------
+  // Parte del aporte total que reúnen las primeras variables (lo usan los dos relojes)
+  const resumenAporte = (importancia, top) => {
+    const v = importancia.map((r) => r.media_abs).sort((a, b) => b - a);
+    const total = d3.sum(v);
+    let acc = 0;
+    const cum = v.map((x) => (acc += x) / total);
+    return [{ top, parte_top: 100 * cum[top - 1], n50: cum.findIndex((c) => c >= 0.5) + 1, n80: cum.findIndex((c) => c >= 0.8) + 1 }];
+  };
   dash.calc('epi_shap_resumen', {
     inputs: ['epi_tabpfn_importancia'], title: 'Concentración del aporte',
     description: 'Parte del aporte total que explican las 20 primeras variables, y cuántas hacen falta para el 50 % y el 80 %.',
-    fn: (epi_tabpfn_importancia) => {
-      const v = epi_tabpfn_importancia.map((r) => r.media_abs).sort((a, b) => b - a);
-      const total = d3.sum(v);
-      let acc = 0;
-      const cum = v.map((x) => (acc += x) / total);
-      return [{ top: 20, parte_top: 100 * cum[19], n50: cum.findIndex((c) => c >= 0.5) + 1, n80: cum.findIndex((c) => c >= 0.8) + 1 }];
-    },
+    fn: (epi_tabpfn_importancia) => resumenAporte(epi_tabpfn_importancia, 20),
+  });
+  dash.calc('inm_shap_resumen', {
+    inputs: ['shap_inmune_importancia'], title: 'Concentración del aporte',
+    description: 'Parte del aporte total que explican las 10 primeras variables, y cuántas hacen falta para el 50 % y el 80 %.',
+    fn: (shap_inmune_importancia) => resumenAporte(shap_inmune_importancia, 10),
   });
   // Aporte medio de cada variable en los pacientes de cada grupo de edad real (lo usan los dos relojes)
   const aportePorEdad = (shap, pacientes) => {
@@ -1762,13 +1776,13 @@
     const v = getComputedStyle(s).color; s.remove(); return v;
   };
 
-  dash.draw('epi-acumulado', (el) => {
-    const d = prep(el, ['epi_tabpfn_importancia']); if (!d) return;
+  const curvaAcumulada = (fuente, alto) => (el) => {
+    const d = prep(el, [fuente]); if (!d) return;
     const v = d[0].map((r) => r.media_abs).sort((a, b) => b - a);
     const total = d3.sum(v);
     let acc = 0;
     const pts = v.map((x, i) => ({ n: i + 1, p: 100 * (acc += x) / total }));
-    const W = Math.max(300, el.clientWidth), H = 260, m = { t: 14, r: 16, b: 40, l: 40 };
+    const W = Math.max(300, el.clientWidth), H = W < 420 ? 260 : alto, m = { t: 14, r: 16, b: 40, l: 40 };
     const x = d3.scaleLinear([1, pts.length], [m.l, W - m.r]);
     const y = d3.scaleLinear([0, 100], [H - m.b, m.t]);
     const svg = svgFor(el, W, H); const tip = tooltip(el);
@@ -1795,7 +1809,9 @@
         tip.show(e, `Las ${FMT.d(p.n)} primeras variables`, [[COLORS()[0], `${FMT.f1(p.p)} % del aporte total`]]);
       })
       .on('pointerleave', () => { foco.attr('visibility', 'hidden'); tip.hide(); });
-  });
+  };
+  dash.draw('epi-acumulado', curvaAcumulada('epi_tabpfn_importancia', 260));
+  dash.draw('inm-acumulado', curvaAcumulada('shap_inmune_importancia', 400)); // alto parecido al de la tarjeta vecina
 
   dash.draw('epi-imp-cohorte', (el) => {
     const d = prep(el, ['epi_tabpfn_importancia']); if (!d) return;

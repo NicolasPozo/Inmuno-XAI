@@ -64,6 +64,7 @@
     "epi_sondas_asociadas": "sondas asociadas a la brecha en ambas cohortes (desde epi_brecha_sondas)",
     "epi_shap_resumen": "parte del aporte total de las 20 primeras variables y cuántas hacen falta para el 50 % y el 80 % (desde epi_importancia; desde la v3.7, epi_tabpfn_importancia)",
     "epi_por_edad": "aporte medio de cada sonda principal por grupo de edad real (desde epi_shap y epi_pacientes_test; desde la v3.7, epi_tabpfn_shap y epi_tabpfn_pacientes)",
+    "inm_shap_resumen": "parte del aporte total de las 10 primeras variables del reloj inmunológico y cuántas hacen falta para el 50 % y el 80 % (desde shap_inmune_importancia)",
     "inm_por_edad": "lo mismo para los biomarcadores principales del reloj inmunológico (desde shap_inmune, shap_inmune_importancia y pacientes_test)"
   }
 }
