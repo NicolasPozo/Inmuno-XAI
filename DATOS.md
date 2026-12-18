@@ -1,6 +1,6 @@
 # Datos del proyecto
 
-Los datasets **no se incluyen** en el repositorio: son de terceros, pesan varios GB y, en el caso de ImmPort, sus condiciones de uso no permiten redistribuirlos. Esta guía explica de dónde salen, cómo descargarlos y dónde ponerlos para que los scripts los encuentren.
+Los datasets **no se incluyen** en el repositorio: son de terceros y pesan varios GB. En el caso de ImmPort, su acuerdo de usuario permite redistribuirlos solo en condiciones equivalentes a las suyas (ver la sección 2). Esta guía explica de dónde salen, cómo descargarlos y dónde ponerlos para que los scripts los encuentren.
 
 Las rutas se definen en `Modelo 1/src/config.py` y `Modelo 2/src/config.py`. Si guardas un archivo en otro lugar, basta con cambiar la ruta ahí.
 
@@ -49,7 +49,12 @@ Ver `Modelo 1/README.md` (pasos `01` a `07`). El paso `07` deja el modelo en `Mo
 Reúne datos de varios estudios de Stanford depositados en **ImmPort** (SDY420, SDY515, SDY519, SDY113, SDY311, entre otros), ya normalizados entre estudios.
 
 - **Repositorio del 10K:** https://github.com/buttelab/10kimmunomes_v2 (allí están los enlaces de descarga de cada tipo de dato)
-- **ImmPort:** https://www.immport.org. Hay que registrarse y aceptar las condiciones de uso. No se pueden redistribuir los datos por paciente; por eso este repositorio no los trae.
+- **ImmPort:** https://www.immport.org. Hay que registrarse y aceptar el [acuerdo de usuario](https://docs.immport.org/home/agreement/). El acuerdo permite redistribuir los datos (sección 2.4) siempre que se haga en condiciones equivalentes a las suyas:
+  - no intentar identificar a las personas (sección 1.1);
+  - reconocer a ImmPort y citar los estudios de origen (sección 3.2.3);
+  - no usar los datos para decisiones clínicas (sección 2.5).
+
+  Por ahora este repositorio no trae datos por paciente de ImmPort. Si se publican, deben ir acompañados de esas condiciones.
 
 Descarga los cuatro paquetes y descomprímelos en `Modelo 2/Datasets/10k/extraido/`, manteniendo su carpeta interna:
 
@@ -69,7 +74,7 @@ El pipeline de `Modelo 2/src/` parte de dos tablas por paciente armadas en una e
 - `Modelo 2/Datasets/df_train_aumentado_k45.csv`: train con los 45 biomarcadores; solo se usan las filas reales (`source_type = original`).
 - `Modelo 2/Datasets/df_test_puro_k45.csv`: los 119 pacientes de test.
 
-Contienen datos por paciente de ImmPort, así que **no se incluyen**. Con el 10K descargado se pueden reconstruir siguiendo la sección 3 de `Modelo 2/DOCUMENTACION_MODELO_FINAL.md` (datos y conjuntos). Las 45 variables están en `XAI/modelos/final_tabpfn/variables_modelo.csv`. Desde esas tablas, `src/04_construir_fuentes_unimodales.py` genera `pareados.csv`, la tabla de trabajo del modelo final, con los valores tomados directamente del 10K.
+Contienen datos por paciente de ImmPort y por ahora **no se incluyen** (si se publican, deben ir con las condiciones de ImmPort descritas arriba). Con el 10K descargado se pueden reconstruir siguiendo la sección 3 de `Modelo 2/DOCUMENTACION_MODELO_FINAL.md` (datos y conjuntos). Las 45 variables están en `XAI/modelos/final_tabpfn/variables_modelo.csv`. Desde esas tablas, `src/04_construir_fuentes_unimodales.py` genera `pareados.csv`, la tabla de trabajo del modelo final, con los valores tomados directamente del 10K.
 
 ### Cohortes externas (solo experimentos descartados)
 
@@ -83,7 +88,7 @@ Se probaron para aumentar el número de pacientes o medir la robustez. El modelo
 
 ### Ejecutar
 
-Ver `Modelo 2/README.md` (pasos `01` a `10`). El paso `06` genera `modelos/modelo_tabpfn.joblib`. **No lo subas a un repositorio público:** contiene a los pacientes de entrenamiento.
+Ver `Modelo 2/README.md` (pasos `01` a `10`). El paso `06` genera `modelos/modelo_tabpfn.joblib`. **Contiene a los pacientes de entrenamiento:** si lo publicas, debe ir con las condiciones de ImmPort descritas arriba.
 
 ---
 

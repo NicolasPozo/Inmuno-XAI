@@ -138,7 +138,7 @@ Hace falta un hosting que corra **Python con PyTorch**, por ejemplo un VPS, Rend
    HOST=0.0.0.0 PORT=8000 python -X utf8 web/servidor.py
    ```
 
-4. **Memoria:** mínimo unos 2 GB de RAM por TabPFN y torch.
+4. **Memoria:** sin GPU, el servidor llega a unos 6.5 GB de RAM con los dos modelos cargados, mientras calcula un paciente epigenético. Conviene un equipo de 16 GB; con 8 GB queda justo. Sin GPU, cargar los dos modelos toma unos 6 minutos, y un paciente toma unos 40 segundos en el reloj inmunológico y unos 4 minutos en el epigenético (medido el 18-12-2026 en la estación de desarrollo).
 
 **Antes de abrirla al público:**
 
