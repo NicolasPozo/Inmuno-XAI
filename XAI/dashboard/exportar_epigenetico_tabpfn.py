@@ -10,6 +10,7 @@
 #   resultados/explicabilidad/shap_epigenetico_pagina.csv       (SHAP por permutaciones)
 #   resultados/explicabilidad/simulador_epigenetico_pagina.csv  (curvas «qué pasaría si»)
 #   Modelo 1/experimentos/modelos_pesados/resultados/            (métricas de TabPFN y RealMLP)
+#   Modelo 1/experimentos/cv_modelos_clasicos/resultados/        (validación cruzada de los otros cuatro clásicos)
 #   resultados/modelo_epigenetico/comparacion_5_modelos*.csv     (los cinco algoritmos clásicos)
 #   resultados/modelo_epigenetico/curva_sondas.csv               (error según el número de sondas, clásicos)
 #   Modelo 1/experimentos/curvas_modelos_pesados/resultados/     (lo mismo con TabPFN y RealMLP)
@@ -108,6 +109,29 @@ clasicos = pd.concat([
     pd.DataFrame({"cohorte": c5d["Dataset"], "modelo": c5d["Modelo"], "n": c5d["N_test"], "MAE": c5d["MAE (Años)"], "R2": c5d["R²"]})])
 recientes = mt[mt["modelo"].isin(RECIENTES)].rename(columns={"test": "cohorte", "N": "n"})[["cohorte", "modelo", "n", "MAE", "R2"]]
 mod = pd.concat([clasicos.assign(familia="Clásico"), recientes.assign(familia="Tabular reciente")], ignore_index=True)
+
+# Validación cruzada de los siete (5 folds sin fuga sobre los 1.038 de train, con las 500 sondas
+# elegidas en cada fold): TabPFN v2, ElasticNet y RealMLP vienen de modelos_pesados y los otros cuatro
+# clásicos de cv_modelos_clasicos, con los mismos pacientes en el mismo orden. El error por cohorte
+# se calcula con las predicciones fuera de pliegue; la DE entre folds solo existe para el total.
+CV_CLASICOS = os.path.join(M1, "experimentos", "cv_modelos_clasicos", "resultados")
+pcv = pd.read_csv(os.path.join(PESADOS, "predicciones_cv.csv"))
+pcv2 = pd.read_csv(os.path.join(CV_CLASICOS, "predicciones_cv.csv"))
+assert np.allclose(pcv["Edad"].values, pcv2["Edad"].values)
+pcv = pd.concat([pcv, pcv2.drop(columns="Edad")], axis=1)
+cohorte_de = dict(zip(np.asarray(p.ids), np.asarray(p.nombres_lote)[p.lote]))
+pcv["cohorte"] = pcv["ID_Paciente"].map(cohorte_de)
+assert pcv["cohorte"].notna().all() and set(pcv["ID_Paciente"]) == set(np.asarray(p.ids)[p.idx_train])
+mcv = pd.concat([mc, pd.read_csv(os.path.join(CV_CLASICOS, "metricas_cv.csv"))]).set_index("modelo")
+filas_cv = []
+for m in mod["modelo"].unique():
+    err = (pcv[m] - pcv["Edad"]).abs()
+    assert abs(err.mean() - mcv.loc[m, "MAE"]) < 0.001, m
+    filas_cv.append({"cohorte": "Combinado", "modelo": m, "n_cv": len(err), "MAE_CV": err.mean(), "MAE_CV_sd": mcv.loc[m, "MAE_sd_folds"]})
+    for k, e in err.groupby(pcv["cohorte"]):
+        filas_cv.append({"cohorte": k, "modelo": m, "n_cv": len(e), "MAE_CV": e.mean(), "MAE_CV_sd": None})
+mod = mod.merge(pd.DataFrame(filas_cv), on=["cohorte", "modelo"], how="left")
+assert mod["MAE_CV"].notna().all()
 mod.insert(0, "clave", mod["cohorte"] + "|" + mod["modelo"])
 guardar("epi_tabpfn_modelos", mod.round(3))
 

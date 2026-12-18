@@ -622,17 +622,22 @@
       </div>
 
       <div class="ei-controls">
-        <span class="ei-note">Cohorte del test</span>
-        <div class="ei-seg" role="group" aria-label="Cohorte del test">
+        <span class="ei-note">Prueba</span>
+        <div class="ei-seg" role="group" aria-label="Prueba con la que se comparan los algoritmos">
+          <button type="button" data-evalepi="cv" aria-pressed="false">Validación cruzada (5 folds)</button>
+          <button type="button" data-evalepi="test" aria-pressed="true">Test</button>
+        </div>
+        <span class="ei-note">Cohorte</span>
+        <div class="ei-seg" role="group" aria-label="Cohorte">
           <button type="button" data-epicohorte="Combinado" aria-pressed="true">Ambas</button>
           <button type="button" data-epicohorte="Hannum" aria-pressed="false">Hannum (EE. UU.)</button>
           <button type="button" data-epicohorte="GSE87571" aria-pressed="false">GSE87571 (Suecia)</button>
         </div>
       </div>
       <div class="ei-card" id="card-epi-modelos">
-        <h2>Siete algoritmos en el mismo test</h2>
-        <p class="ei-note">MAE en años en los pacientes de test de la cohorte elegida; menor es mejor. Cinco algoritmos clásicos y dos modelos tabulares recientes, con los mismos pacientes de train, las mismas 500 sondas y el mismo test. TabPFN v2 tiene un error de 2,85 años en las dos cohortes juntas, unos 0,29 años menos que el ElasticNet; es el modelo final, el mismo algoritmo del reloj inmunológico.</p>
-        <div class="ei-legend"><span><i class="ei-sw" data-sw="0"></i>TabPFN v2 (final)</span><span><i class="ei-sw" data-sw="2"></i>Otro modelo tabular reciente</span><span><i class="ei-sw" data-sw="muted"></i>Algoritmos clásicos</span></div>
+        <h2>Siete algoritmos con la misma evaluación</h2>
+        <p class="ei-note">MAE en años en la prueba y la cohorte elegidas; menor es mejor. Cinco algoritmos clásicos y dos modelos tabulares recientes, con los mismos pacientes de train, las mismas 500 sondas, los mismos 5 folds de validación cruzada y el mismo test. En las dos cohortes juntas, TabPFN v2 tiene el menor error en las dos pruebas: 2,75 años en validación cruzada y 2,85 en el test, frente a 2,89 y 3,13 del ElasticNet. Es el modelo final, el mismo algoritmo del reloj inmunológico. En la validación cruzada de Hannum, ElasticNet queda levemente por delante (3,36 frente a 3,43 años).</p>
+        <div class="ei-legend"><span><i class="ei-sw" data-sw="0"></i>TabPFN v2 (final)</span><span><i class="ei-sw" data-sw="muted"></i>Otros modelos</span></div>
         <div class="ei-chart dash-skeleton" data-draw="epi-modelos" data-source="epi_tabpfn_modelos" id="chart-epi-modelos"></div>
       </div>
       <div class="ei-grid">
@@ -967,7 +972,7 @@
   }
 
   // ---------- filtros de la página (botones segmentados: parámetro -> valor por defecto) ----------
-  const SEG = { epicohorte: 'Combinado', evalinm: 'test' };
+  const SEG = { epicohorte: 'Combinado', evalinm: 'test', evalepi: 'test' };
   Object.keys(SEG).forEach((k) => document.querySelectorAll(`[data-${k}]`)
     .forEach((b) => b.addEventListener('click', () => dash.setParams({ [k]: b.dataset[k] }))));
 
@@ -1297,24 +1302,33 @@
   };
 
   // ---------- resumen ----------
+  // Validación cruzada: 5 folds sobre los 1.038 de train (por cohorte, con las predicciones fuera de pliegue)
+  const PRUEBAS_EPI = { cv: { campo: 'MAE_CV', nombre: 'validación cruzada' }, test: { campo: 'MAE', nombre: 'test' } };
   dash.draw('epi-modelos', (el) => {
     const d = prep(el, ['epi_tabpfn_modelos']); if (!d) return;
-    const rows = d[0].filter((r) => r.cohorte === cohorteActual()).sort((a, b) => a.MAE - b.MAE);
+    const prueba = PRUEBAS_EPI[dash.params().evalepi] || PRUEBAS_EPI.test, campo = prueba.campo;
+    const cohorte = cohorteActual(), nomCohorte = cohorte === 'Combinado' ? 'ambas cohortes' : cohorte;
+    const rows = d[0].filter((r) => r.cohorte === cohorte).sort((a, b) => a[campo] - b[campo]);
     const W = Math.max(300, el.clientWidth), bh = 22, gap = 14;
     const labelW = d3.max(rows, (r) => textWidth(r.modelo)) + 12;
     const H = rows.length * (bh + gap) + 24, m = { l: labelW, r: 48 };
-    const x = d3.scaleLinear([0, d3.max(d[0], (r) => r.MAE) * 1.05], [m.l, W - m.r]); // misma escala en las tres cohortes
+    // misma escala en las dos pruebas y las tres cohortes, para poder compararlas
+    const x = d3.scaleLinear([0, d3.max(d[0], (r) => Math.max(r.MAE, r.MAE_CV ?? 0)) * 1.05], [m.l, W - m.r]);
     const svg = svgFor(el, W, H); const tip = tooltip(el); const g = svg.append('g');
     gridX(g, x, H - 24); axisBottom(g, x, H - 24, (v) => FMT.f1(v));
     rows.forEach((r, i) => {
       const y = i * (bh + gap) + 4, final = r.modelo === 'TabPFN v2';
-      const c = final ? COLORS()[0] : r.familia === 'Tabular reciente' ? COLORS()[2] : MUTED;
+      const c = final ? COLORS()[0] : MUTED;
       g.append('text').attr('x', m.l - 10).attr('y', y + bh / 2).attr('text-anchor', 'end').attr('dominant-baseline', 'middle')
         .attr('class', final ? 'ei-strong' : null).text(r.modelo);
-      g.append('rect').attr('x', x(0)).attr('y', y).attr('height', bh).attr('width', Math.max(1, x(r.MAE) - x(0))).attr('rx', 4).style('fill', c)
-        .on('pointermove', (e) => tip.show(e, `${r.modelo} · ${r.n} pacientes de test`, [[c, `MAE ${FMT.f2(r.MAE)} años · R² ${FMT.f3(r.R2)}`]]))
+      const lineas = [
+        [c, `Validación cruzada: ${FMT.f2(r.MAE_CV)}${r.MAE_CV_sd != null ? ` ± ${FMT.f2(r.MAE_CV_sd)}` : ''} años (${FMT.d(r.n_cv)} pacientes de train)`],
+        [c, `Test: ${FMT.f2(r.MAE)} años · R² ${FMT.f3(r.R2)} (${FMT.d(r.n)} pacientes)`],
+      ];
+      g.append('rect').attr('x', x(0)).attr('y', y).attr('height', bh).attr('width', Math.max(1, x(r[campo]) - x(0))).attr('rx', 4).style('fill', c)
+        .on('pointermove', (e) => tip.show(e, `${r.modelo} · ${prueba.nombre}, ${nomCohorte}`, lineas))
         .on('pointerleave', tip.hide);
-      g.append('text').attr('class', 'ei-val').attr('x', x(r.MAE) + 6).attr('y', y + bh / 2).attr('dominant-baseline', 'middle').text(FMT.f2(r.MAE));
+      g.append('text').attr('class', 'ei-val').attr('x', x(r[campo]) + 6).attr('y', y + bh / 2).attr('dominant-baseline', 'middle').text(FMT.f2(r[campo]));
     });
   });
 
