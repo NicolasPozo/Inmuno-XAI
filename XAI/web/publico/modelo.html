@@ -48,6 +48,13 @@
   .relojes a[aria-current="page"] { background: #3a17e6; color: #fff; }
   .barra a:focus-visible { outline: 2px solid #3a17e6; outline-offset: 2px; }
   @media (max-width: 520px) { .marca .volver { display: none; } .relojes a { padding: 7px 12px; font-size: 13px; } }
+
+  /* Pie: atribución de TabPFN (Prior Labs License) y condiciones de los datos de ImmPort */
+  .pie { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 20px 16px 32px; border-top: 1px solid var(--color-border-line);
+    color: var(--color-fg-muted); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  .pie b { font-weight: 500; color: var(--color-fg); }
+  .pie .condiciones { flex-basis: 100%; }
+  .pie a { color: inherit; text-underline-offset: 2px; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="estaticos/dash-local.js"></script>
@@ -69,6 +76,11 @@
   </nav>
 </header>
 <div id="dash-root"></div>
+<footer class="pie">
+  <span>Inmuno-XAI · Proyecto de título · 2026 · <b>Built with PriorLabs-TabPFN</b></span>
+  <span>Datos: Stanford 10K Immunomes (ImmPort) · GEO GSE40279 y GSE87571</span>
+  <span class="condiciones">Los datos de ImmPort se comparten con sus <a href="https://github.com/NicolasPozo/Inmuno-XAI/blob/main/CONDICIONES_DE_USO.md">condiciones de uso</a>: no intentar identificar a las personas, citar a ImmPort y a los estudios de origen, y no usarlos para decisiones clínicas.</span>
+</footer>
 <script>
   // Fuera de Claude la página puede calcular pacientes nuevos con el servidor Python
   window.EI_API = 'api';

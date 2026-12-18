@@ -42,16 +42,25 @@ Cada carpeta tiene su propio `README.md` con los pasos para ejecutarla. La histo
 
 ## Qué incluye y qué no
 
-**Incluye:** todo el código, la documentación, las métricas agregadas, los gráficos, el ElasticNet epigenético (modelo de referencia) y los datos que la página usa para el reloj epigenético, con los valores SHAP de TabPFN ya calculados para los 347 pacientes de test (ver `XAI/explicabilidad/README.md`).
+**Built with PriorLabs-TabPFN.** Los datos y los modelos de terceros que trae el repositorio tienen sus propias condiciones: lee [CONDICIONES_DE_USO.md](CONDICIONES_DE_USO.md) antes de usarlos o volver a compartirlos.
+
+**Incluye:**
+
+- Todo el código, la documentación, las métricas agregadas y los gráficos.
+- **Los datos precargados de la página** (`XAI/dashboard/datos/`) de los dos relojes, con los valores SHAP ya calculados para los pacientes de test: 119 del inmunológico y 347 del epigenético.
+- **Los dos modelos TabPFN ya entrenados**, para que la página pueda calcular pacientes nuevos sin reentrenar:
+  - `XAI/modelos/final_tabpfn/modelo_tabpfn.joblib` (inmunológico, 47 MB). Guarda dentro a los 354 pacientes de entrenamiento, que vienen de ImmPort.
+  - `XAI/modelos/epigenetico_tabpfn/` (epigenético, 72 MB, con su contexto de entrenamiento).
+
+  Los dos llevan los pesos de TabPFN v2, bajo la Prior Labs License (copia en `XAI/modelos/LICENSE_PriorLabs_TabPFN.txt`).
+- El ElasticNet epigenético (modelo de referencia).
+
+Los datos del reloj inmunológico vienen de ImmPort y se publican con sus condiciones: no intentar identificar a las personas, citar a ImmPort y a los estudios de origen, y no usarlos para decisiones clínicas. Los de GEO no tienen restricciones de uso.
 
 **No incluye**, a propósito:
 
-- **Los datasets.** Son de terceros y se descargan desde su fuente original. Ver [DATOS.md](DATOS.md).
-- **Datos por paciente del Stanford 10K (ImmPort):** predicciones por paciente, valores SHAP o LIME por paciente y los pacientes de ejemplo. El acuerdo de usuario de ImmPort permite redistribuirlos en condiciones equivalentes a las suyas (ver [DATOS.md](DATOS.md)); por ahora no se incluyen.
-- **El modelo inmunológico entrenado** (`modelo_tabpfn.joblib`). TabPFN guarda dentro del archivo a los pacientes de entrenamiento, así que publicarlo equivale a publicar sus datos y debe hacerse con las mismas condiciones de ImmPort. Se regenera con `Modelo 2/src/06_modelo_final_tabpfn.py`.
-- **El modelo epigenético TabPFN** (`tabpfn_reloj_epigenetico.joblib` y su copia en `XAI/modelos/epigenetico_tabpfn/`). Sus datos son públicos, pero el archivo pesa 72 MB y lleva dentro los pesos de TabPFN. Se regenera con `Modelo 1/src/08_guardar_tabpfn.py` (ver el punto 2).
-
-Los datos de metilación de GEO son públicos, así que los archivos por paciente del reloj epigenético sí están.
+- **Los datasets completos.** Son de terceros, pesan varios GB y se descargan desde su fuente original. Ver [DATOS.md](DATOS.md).
+- **Los resultados intermedios por paciente** del reloj inmunológico (predicciones, LIME y comparaciones en `Modelo 2/resultados/`) ni las copias de los modelos en `Modelo 1/modelos/` y `Modelo 2/modelos/`, que son los mismos archivos de `XAI/modelos/`.
 
 ## Puesta en marcha rápida
 

@@ -120,7 +120,7 @@ La prueba aislada del video está en `dashboard/prueba_carga/index.html`.
 
 Hace falta un hosting que corra **Python con PyTorch**, por ejemplo un VPS, Render, Railway o Fly.io. No sirve un hosting estático como GitHub Pages o Netlify, porque los modelos se calculan en el servidor.
 
-1. **Subir solo estas carpetas** de `XAI`, con la misma estructura:
+1. **Subir solo estas carpetas** de `XAI`, con la misma estructura. Todas vienen en el repositorio, incluidos los dos modelos; al publicar la página hay que mantener el pie con «Built with PriorLabs-TabPFN» y las condiciones de ImmPort (ver `CONDICIONES_DE_USO.md`):
 
    | Carpeta o archivo | Tamaño aproximado |
    |---|---|

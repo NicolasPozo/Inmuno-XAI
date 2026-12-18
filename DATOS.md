@@ -1,6 +1,6 @@
 # Datos del proyecto
 
-Los datasets **no se incluyen** en el repositorio: son de terceros y pesan varios GB. En el caso de ImmPort, su acuerdo de usuario permite redistribuirlos solo en condiciones equivalentes a las suyas (ver la sección 2). Esta guía explica de dónde salen, cómo descargarlos y dónde ponerlos para que los scripts los encuentren.
+Los datasets **no se incluyen** en el repositorio: son de terceros y pesan varios GB. En el caso de ImmPort, su acuerdo de usuario permite redistribuirlos solo en condiciones equivalentes a las suyas (ver la sección 2). Sí vienen incluidos los datos que usa la página y los dos modelos TabPFN entrenados (sección 3 y [CONDICIONES_DE_USO.md](CONDICIONES_DE_USO.md)). Esta guía explica de dónde salen, cómo descargarlos y dónde ponerlos para que los scripts los encuentren.
 
 Las rutas se definen en `Modelo 1/src/config.py` y `Modelo 2/src/config.py`. Si guardas un archivo en otro lugar, basta con cambiar la ruta ahí.
 
@@ -54,7 +54,7 @@ Reúne datos de varios estudios de Stanford depositados en **ImmPort** (SDY420, 
   - reconocer a ImmPort y citar los estudios de origen (sección 3.2.3);
   - no usar los datos para decisiones clínicas (sección 2.5).
 
-  Por ahora este repositorio no trae datos por paciente de ImmPort. Si se publican, deben ir acompañados de esas condiciones.
+  El repositorio trae, con esas condiciones, los datos por paciente que usa la página y el modelo inmunológico entrenado (lista en [CONDICIONES_DE_USO.md](CONDICIONES_DE_USO.md)). Los datasets completos del 10K no vienen incluidos.
 
 Descarga los cuatro paquetes y descomprímelos en `Modelo 2/Datasets/10k/extraido/`, manteniendo su carpeta interna:
 
@@ -88,7 +88,7 @@ Se probaron para aumentar el número de pacientes o medir la robustez. El modelo
 
 ### Ejecutar
 
-Ver `Modelo 2/README.md` (pasos `01` a `10`). El paso `06` genera `modelos/modelo_tabpfn.joblib`. **Contiene a los pacientes de entrenamiento:** si lo publicas, debe ir con las condiciones de ImmPort descritas arriba.
+Ver `Modelo 2/README.md` (pasos `01` a `10`). El paso `06` genera `modelos/modelo_tabpfn.joblib`. **Contiene a los pacientes de entrenamiento.** El repositorio ya trae una copia en `XAI/modelos/final_tabpfn/`, publicada con las condiciones de ImmPort descritas arriba; solo hace falta regenerarlo si reentrenas.
 
 ---
 
@@ -97,7 +97,7 @@ Ver `Modelo 2/README.md` (pasos `01` a `10`). El paso `06` genera `modelos/model
 La página lee sus datos de `XAI/dashboard/datos/*.json`:
 
 - **Reloj epigenético:** los JSON vienen incluidos (datos públicos de GEO). Se regeneran con `XAI/dashboard/exportar_epigenetico.py`.
-- **Reloj inmunológico:** vienen incluidos los JSON agregados (métricas, importancias, comparación de modelos, curvas). Los que tienen datos por paciente se generan después de entrenar:
+- **Reloj inmunológico:** vienen incluidos los JSON agregados (métricas, importancias, comparación de modelos, curvas) y también los que tienen datos por paciente, con las condiciones de ImmPort ([CONDICIONES_DE_USO.md](CONDICIONES_DE_USO.md)). Si reentrenas el modelo, estos se regeneran así:
 
 | Archivo | Lo genera |
 |---|---|
@@ -105,7 +105,7 @@ La página lee sus datos de `XAI/dashboard/datos/*.json`:
 | `shap_inmune.json` | `XAI/explicabilidad/shap_inmunologico.py` (~1 hora) |
 | `simulador_inmune.json` | `XAI/dashboard/exportar_simulador_inmune.py` |
 
-Además hay que copiar `Modelo 2/modelos/modelo_tabpfn.joblib` a `XAI/modelos/final_tabpfn/`. Para probar la carga de pacientes nuevos, crea un CSV con las columnas de `XAI/modelos/final_tabpfn/variables_modelo.csv`; el formato está en `XAI/web/README.md`. Puedes guardarlo como `XAI/web/publico/ejemplos/ejemplo_inmunologico.csv` para que la página lo ofrezca como ejemplo.
+Después de reentrenar, copia `Modelo 2/modelos/modelo_tabpfn.joblib` a `XAI/modelos/final_tabpfn/`. El archivo de ejemplo de la página (`XAI/web/publico/ejemplos/ejemplo_inmunologico.csv`, dos pacientes reales del test) ya viene incluido; el formato está en `XAI/web/README.md`.
 
 ---
 

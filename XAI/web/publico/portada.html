@@ -159,6 +159,9 @@
   .boton.secundario { background: transparent; border-color: var(--line); }
   .boton.secundario:hover { border-color: var(--accent-2); box-shadow: none; }
   footer { padding: 28px clamp(16px, 5vw, 72px); border-top: 1px solid var(--line); color: var(--soft); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer b { font-weight: 500; color: var(--fg); }
+  footer .condiciones { flex-basis: 100%; }
+  footer a { color: inherit; text-underline-offset: 2px; }
 
   /* ---------- Pantallas angostas ---------- */
   @media (max-width: 1100px) {
@@ -352,8 +355,9 @@
 </main>
 
 <footer>
-  <span>Inmuno-XAI · Proyecto de título · 2026</span>
-  <span>Datos: Stanford 10K Immunomes · GEO GSE40279 y GSE87571</span>
+  <span>Inmuno-XAI · Proyecto de título · 2026 · <b>Built with PriorLabs-TabPFN</b></span>
+  <span>Datos: Stanford 10K Immunomes (ImmPort) · GEO GSE40279 y GSE87571</span>
+  <span class="condiciones">Los datos de ImmPort se comparten con sus <a href="https://github.com/NicolasPozo/Inmuno-XAI/blob/main/CONDICIONES_DE_USO.md">condiciones de uso</a>: no intentar identificar a las personas, citar a ImmPort y a los estudios de origen, y no usarlos para decisiones clínicas.</span>
 </footer>
 
 <script>
